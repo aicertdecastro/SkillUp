@@ -29,6 +29,17 @@ body.auth-page {
 .check input:checked::after { content: ''; width: 5px; height: 9px; border: solid var(--white); border-width: 0 3px 3px 0; transform: translateY(-1px) rotate(45deg); }
 .auth-card .btn { width: 100%; height: 56px; }
 
+/* forgot / reset password */
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.text-link { font-size: 13px; font-weight: 800; color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.text-link:hover { color: var(--blue-shadow); }
+.auth-note {
+  margin: 0 0 16px; padding: 10px 14px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.45;
+  background: var(--green-soft); border: 3px solid var(--navy); border-radius: 12px;
+}
+.auth-note--warn { background: var(--yellow-soft); }
+.loading-note { font-size: 14px; font-weight: 700; color: var(--slate); }
+
 .auth-switch { display: flex; align-items: center; gap: 16px; margin-top: 29px; font-family: var(--font-head); font-size: 20px; }
 .auth-switch .btn { height: 51px; padding: 0 22px; }
 

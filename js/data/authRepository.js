@@ -25,6 +25,18 @@ export async function logOut() {
   if (error) throw error;
 }
 
+// Forgot password: Supabase emails a one-time link that opens redirectTo (reset.html).
+export async function sendPasswordReset(email, redirectTo) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) throw error;
+}
+
+// reset.html: the email link has logged the learner in for this; save the new password.
+export async function updatePassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
 export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;

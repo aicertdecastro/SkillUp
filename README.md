@@ -11,6 +11,8 @@ Login, sign-up, dashboard, learner profile, and **Learn, quiz + review** (lesson
 1. Go to supabase.com → **New project**. Pick the **Singapore** region. Save the database password somewhere safe.
 2. **Authentication → Sign In / Providers → Email**: turn **Confirm email** OFF.
 3. **Authentication → URL Configuration**: set Site URL to `http://127.0.0.1:5500`.
+   Under **Redirect URLs** click **Add URL** and add `http://127.0.0.1:5500/reset.html` (the "Forgot it?" email link opens it).
+   When the site is hosted online, add that address too, e.g. `https://your-site/reset.html`.
 4. **SQL Editor → New query**: paste and run each file, in this order:
    1. `supabase/schema.sql`
    2. `supabase/seed.sql`
@@ -24,8 +26,9 @@ Login, sign-up, dashboard, learner profile, and **Learn, quiz + review** (lesson
   10. `supabase/008_replay_practice.sql` (replays are practice: finished lessons, passed levels and a retaken Final give no points and no badge changes)
   11. `supabase/009_volleyball_challenges.sql` (Volleyball challenges: zones, in/out and net touch, underhand serve, first touch and serving; rows marked DRAFT need a coach's review)
   12. `supabase/010_soccer_challenges.sql` (Soccer challenges: player areas and 2-3-1, handball and offside, shot on goal, two defenders and alone with the keeper; rows marked DRAFT need a coach's review)
+  13. `supabase/011_badge_names.sql` (names for the last 3 badges: Playmaker, Hoop Hero, Goal Getter)
 
-   Already ran the earlier files? Only run the new ones (e.g. just 12), then `demo_jamie.sql` again.
+   Already ran the earlier files? Only run the new ones (e.g. just 13), then `demo_jamie.sql` again.
    Run each file whole, with nothing highlighted in the SQL Editor.
 5. **Project Settings → API**: copy the **Project URL** and the **anon / publishable** key into `js/data/config.js`.
    Never use the service_role / secret key in the website.
@@ -40,6 +43,14 @@ Login, sign-up, dashboard, learner profile, and **Learn, quiz + review** (lesson
 2. In the Supabase SQL Editor, run `supabase/demo_jamie.sql`.
 3. Refresh the dashboard: 1,240 points, 5-day streak, 3 badges, Basketball 3/5, Continue: Lesson 4.
    Run the file again before the presentation to reset Jamie's streak to end on that day.
+
+## Forgot password emails
+Supabase's built-in email is for testing: it only sends to email addresses of members of your
+Supabase team (**Organization → Team**) and only a few emails per hour. Demo emails like
+`jamie@skillup.test` can't receive anything.
+For real learners later: **Authentication → Emails → SMTP Settings** → turn on custom SMTP and enter a
+mail service (e.g. a Gmail address with an App Password, or Resend). The wording of the email is in
+**Authentication → Emails → Templates → Reset Password**.
 
 ## 5. Lesson videos (optional, when the team has them)
 1. **Storage → New bucket** `lesson-videos`, set to **Public**.
@@ -61,9 +72,14 @@ Shortcut for testing: `supabase/test_unlock_final.sql` (set the username and spo
 - [ ] Keep me logged in OFF → close the browser, reopen → logged out
 - [ ] Edit profile → name and username change on the profile and dashboard
 - [ ] Log out works
+- [ ] Login → **Forgot it?** → enter a team member's real email → "If an account uses that email…" (same words for any email)
+- [ ] The email arrives → its link opens `reset.html` → new password (8+ characters, typed twice) → "Password changed!" → dashboard
+- [ ] Log out → log in with the new password works; the old one doesn't
+- [ ] Opening the same email link again → "This reset link …" + **Send a new link**
 - [ ] Headings use the chunky Lilita One font (needs internet for Google Fonts)
 - [ ] Phone size (Chrome DevTools → device toolbar) looks right
 - [ ] In Supabase **Table Editor**, every table shows "RLS enabled"
+- [ ] No badge name starts with "TODO" (results screen + trophy shelf): Playmaker, Hoop Hero, Goal Getter
 
 Learn, quiz + review:
 - [ ] Jamie: dashboard **Continue** opens Basketball Lesson 4: sidebar Done/Done/Done/Up next/Not started, 3 / 5, 4 / 8, card 1 ticked, "1 / 3"
@@ -142,7 +158,7 @@ Soccer challenges (after 010, Level 1 + Level 2):
 
 ## Folder map
 ```
-index.html  signup.html  dashboard.html  profile.html  lesson.html  final.html  result.html  challenge.html
+index.html  signup.html  forgot.html  reset.html  dashboard.html  profile.html  lesson.html  final.html  result.html  challenge.html
 css/                     base.css (shared), auth.css, dashboard.css, profile.css, learn.css, challenge.css
 js/presentation/         pages/ (one script per page), components/ (icons, ui helpers, page guard, top bar, sound,
                          courtArt + volleyArt + soccerArt (drawings), sportArt (picks them per sport),
@@ -152,7 +168,7 @@ js/data/                 config.js, supabaseClient.js, *Repository.js, sportInfo
 supabase/                schema.sql, seed.sql, 002_home.sql, 003_learn_quiz.sql, 003_content.sql,
                          004_basketball_lessons.sql, 005_volleyball_lessons.sql,
                          006_soccer_lessons.sql, 007_basketball_challenges.sql, 008_replay_practice.sql,
-                         009_volleyball_challenges.sql, 010_soccer_challenges.sql,
+                         009_volleyball_challenges.sql, 010_soccer_challenges.sql, 011_badge_names.sql,
                          demo_jamie.sql, test_unlock_final.sql (test only)
 assets/img/               artwork cut from the Figma export
 CLAUDE.md                rules Claude Code follows in this project

@@ -10,7 +10,11 @@ export function friendlyError(err) {
   const msg = (err && err.message) || '';
   if (/invalid login credentials/i.test(msg)) return 'Wrong email or password. Try again!';
   if (/already registered|already been registered/i.test(msg)) return 'That email already has an account. Log in instead.';
-  if (/rate limit/i.test(msg)) return 'Too many tries. Wait a minute and try again.';
+  if (/email rate limit/i.test(msg)) return 'Too many emails sent. Wait a while, then ask for a new link.';
+  if (/rate limit|for security purposes/i.test(msg)) return 'Too many tries. Wait a minute and try again.';
+  if (/different from the old password/i.test(msg)) return 'Pick a new password that’s different from your old one.';
+  if (/password should be|weak password/i.test(msg)) return `Use a stronger password (at least ${MIN_PASSWORD} characters).`;
+  if (/auth session missing/i.test(msg)) return 'This reset link doesn’t work any more. Ask for a new one.';
   if (/failed to fetch|network/i.test(msg)) return 'Can’t reach SkillUp. Check your internet connection.';
   if (/duplicate key|23505|saving new user/i.test(msg) || err?.code === '23505') return 'That username is taken. Pick another one.';
   if (/not logged in|jwt/i.test(msg)) return 'Your login expired. Please log in again.';
@@ -72,6 +76,45 @@ export async function signUp({ displayName, username, email, password }) {
 export async function logOut() {
   await authRepo.logOut();
 }
+
+// ---------------------------------------------------------------- forgot password
+
+export function validateEmail(email) {
+  return EMAIL_RE.test(email.trim()) ? {} : { email: 'Enter a valid email, like you@example.com.' };
+}
+
+// Same rules as sign-up.
+export function validateNewPassword({ password, confirm }) {
+  const errors = {};
+  if (password.length < MIN_PASSWORD) errors.password = `Use at least ${MIN_PASSWORD} characters.`;
+  if (confirm !== password) errors.confirm = 'Passwords don’t match.';
+  return errors;
+}
+
+// siteUrl = where the site runs, e.g. http://127.0.0.1:5500 (the email link opens reset.html there).
+// The page shows the same message whether or not the email has an account.
+export async function requestPasswordReset(email, siteUrl) {
+  await authRepo.sendPasswordReset(email.trim().toLowerCase(), `${siteUrl}/reset.html`);
+}
+
+export async function setNewPassword(password) {
+  await authRepo.updatePassword(password);
+}
+
+// The email link only works once and expires. Supabase then opens reset.html with
+// #error=...&error_code=otp_expired (or the same in ?query). Returns the words to show, or null.
+export function readResetLinkError(hash = '', search = '') {
+  const p = new URLSearchParams(hash.replace(/^#/, ''));
+  const q = new URLSearchParams(search);
+  const code = p.get('error_code') ?? q.get('error_code') ?? p.get('error') ?? q.get('error');
+  if (!code) return null;
+  return /expired/i.test(code) || /expired/i.test(p.get('error_description') ?? q.get('error_description') ?? '')
+    ? 'This reset link has expired. Ask for a new one.'
+    : 'This reset link doesn’t work any more. Ask for a new one.';
+}
+
+// True when the page was opened from a valid reset email (Supabase has made a session from the link).
+export const canResetPassword = isLoggedIn;
 
 // Page guards
 export async function isLoggedIn() {
