@@ -27,8 +27,9 @@ Login, sign-up, dashboard, learner profile, and **Learn, quiz + review** (lesson
   11. `supabase/009_volleyball_challenges.sql` (Volleyball challenges: zones, in/out and net touch, underhand serve, first touch and serving; rows marked DRAFT need a coach's review)
   12. `supabase/010_soccer_challenges.sql` (Soccer challenges: player areas and 2-3-1, handball and offside, shot on goal, two defenders and alone with the keeper; rows marked DRAFT need a coach's review)
   13. `supabase/011_badge_names.sql` (names for the last 3 badges: Playmaker, Hoop Hero, Goal Getter)
+  14. `supabase/012_replay_badges.sql` (a replay still gives no points, but a better score now gives or upgrades the badge; also gives badges already earned on replays)
 
-   Already ran the earlier files? Only run the new ones (e.g. just 13), then `demo_jamie.sql` again.
+   Already ran the earlier files? Only run the new ones (e.g. just 14), then `demo_jamie.sql` again.
    Run each file whole, with nothing highlighted in the SQL Editor.
 5. **Project Settings → API**: copy the **Project URL** and the **anon / publishable** key into `js/data/config.js`.
    Never use the service_role / secret key in the website.
@@ -71,6 +72,7 @@ Shortcut for testing: `supabase/test_unlock_final.sql` (set the username and spo
 - [ ] Keep me logged in ON → close the browser, reopen → still logged in
 - [ ] Keep me logged in OFF → close the browser, reopen → logged out
 - [ ] Edit profile → name and username change on the profile and dashboard
+- [ ] Profile trophy shelf shows "x / 15 earned"; **SEE ALL 15 BADGES** lists 5 badges per sport (earned in colour, locked ones say how to earn them); **SHOW LESS** closes it
 - [ ] Log out works
 - [ ] Login → **Forgot it?** → enter a team member's real email → "If an account uses that email…" (same words for any email)
 - [ ] The email arrives → its link opens `reset.html` → new password (8+ characters, typed twice) → "Password changed!" → dashboard
@@ -131,8 +133,10 @@ Basketball challenges (Level 1 + Level 2):
 Replays (after 008):
 - [ ] Sport with 5/5 lessons: dashboard shows **REVIEW LESSONS** (not "ALL DONE!") and it opens Lesson 1
 - [ ] A finished lesson shows the yellow "Practice mode" banner; finishing it again says "Lesson reviewed." and points don't change
-- [ ] A passed challenge level shows the banner; passing it again with a better score: no points, badge and best score unchanged, result says "Practice run"
-- [ ] Retaking a finished Sport Final: banner + "Practice · no points"; no +5 per answer; result card says "Practice score", badge unchanged
+- [ ] A passed challenge level shows the banner; passing it again with a better score: no points, result says "Practice run · no points this time." and the badge goes up (012)
+- [ ] Pass a level under 70% (e.g. Rules right on the 3rd pick) → no badge; replay it at 100% → Gold badge on the trophy shelf, points unchanged (012)
+- [ ] A worse replay never lowers a badge ("You still keep your … badge")
+- [ ] Retaking a finished Sport Final: banner + "Practice · no points"; no +5 per answer; a better score upgrades the badge (012)
 - [ ] First-time progress still pays: a level not passed yet, or a sport's first Final, gives points and a badge
 - [ ] A replay day still counts on the profile week strip (streak)
 
@@ -169,6 +173,7 @@ supabase/                schema.sql, seed.sql, 002_home.sql, 003_learn_quiz.sql,
                          004_basketball_lessons.sql, 005_volleyball_lessons.sql,
                          006_soccer_lessons.sql, 007_basketball_challenges.sql, 008_replay_practice.sql,
                          009_volleyball_challenges.sql, 010_soccer_challenges.sql, 011_badge_names.sql,
+                         012_replay_badges.sql,
                          demo_jamie.sql, test_unlock_final.sql (test only)
 assets/img/               artwork cut from the Figma export
 CLAUDE.md                rules Claude Code follows in this project

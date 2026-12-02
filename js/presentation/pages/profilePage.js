@@ -12,6 +12,25 @@ $('#back').innerHTML = icons.left();
 const content = $('#content');
 let data;
 let tab = 0;
+let showAll = false;   // "See all badges" open?
+
+const badgeTile = (b, extra = '') => `
+  <div class="badge badge--${b.tier}">
+    <img src="assets/img/shield-${b.tier}.png" alt=""><b>${esc(b.name)}</b><small>${esc(b.label)}</small>${extra}
+  </div>`;
+
+function allBadges() {
+  return `
+    <div class="shelf-all" id="all-badges">
+      ${data.badgeGroups.map((g) => `
+        <div class="shelf-group">
+          <h3>${esc(g.sportName)} <small>${esc(g.countText)}</small></h3>
+          <div class="badges badges--row">
+            ${g.badges.map((b) => badgeTile(b, `<small class="how-to">${esc(b.howTo)}</small>`)).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
 
 const STATUS_IMG = { complete: 'status-complete', up_next: 'status-next', in_progress: 'status-next', not_started: 'status-empty' };
 const resumeIcon = (id) => id === 'basketball' ? 'assets/img/icon-basketball-orange.png' : `assets/img/sport-${id}-on.png`;
@@ -74,12 +93,11 @@ function render() {
             <h2>Trophy shelf</h2>
             <small>Bronze 70–84% · Silver 85–99% · Gold 100%</small>
           </div>
-          <div class="badges">
-            ${data.badges.map((b) => `
-              <div class="badge badge--${b.tier}">
-                <img src="assets/img/shield-${b.tier}.png" alt=""><b>${esc(b.name)}</b><small>${esc(b.label)}</small>
-              </div>`).join('')}
-          </div>
+          <p class="shelf-count">${esc(data.badgeCount)}</p>
+          ${showAll ? allBadges() : `<div class="badges">${data.badges.map((b) => badgeTile(b)).join('')}</div>`}
+          <button type="button" class="btn btn--yellow shelf-toggle" data-show-all aria-expanded="${showAll}" aria-controls="all-badges">
+            ${showAll ? 'SHOW LESS' : `SEE ALL ${data.badgeTotal} BADGES`}
+          </button>
         </section>
 
         <section class="earn-card">
@@ -107,6 +125,12 @@ function render() {
 }
 
 content.addEventListener('click', (e) => {
+  if (e.target.closest('[data-show-all]')) {
+    showAll = !showAll;
+    render();
+    $('[data-show-all]').focus();
+    return;
+  }
   const t = e.target.closest('[data-tab]');
   if (!t) return;
   tab = Number(t.dataset.tab);

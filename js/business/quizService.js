@@ -1,6 +1,6 @@
 // BUSINESS LAYER · Sport Final quiz and its results screen.
 import * as repo from '../data/quizRepository.js';
-import { SPORT_IDS, TIERS, QUIZ_PASS_PCT, PRACTICE_TEXT, PRACTICE_RESULT, PRACTICE_BADGE } from '../data/lessonUi.js';
+import { SPORT_IDS, TIERS, QUIZ_PASS_PCT, PRACTICE_BADGE_TEXT, PRACTICE_RESULT } from '../data/lessonUi.js';
 import { lessonHref, finalHref } from './lessonService.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -58,7 +58,7 @@ function shapeQuiz(q) {
   const firstOpen = questions.findIndex((x) => !x.answer);
   return {
     attemptId: q.attempt_id,
-    practiceNote: q.practice ? PRACTICE_TEXT : null,             // Final already finished once: retake pays nothing
+    practiceNote: q.practice ? PRACTICE_BADGE_TEXT : null,       // Final already finished once: no points, badge can still go up
     pointsNote: q.practice ? 'Practice · no points' : '+5 pts each',
     sportId: sport.id,
     sportName: sport.name,
@@ -109,26 +109,28 @@ export function nextTierHint(tier) {
   return next.id === 'gold' ? 'Score 100% to earn gold.' : `Score ${next.min}% or more to earn ${next.label.toLowerCase()}.`;
 }
 
+// True when the badge the server really holds is at least this score's tier.
+// The results only say "You earned …" then; the shelf shows the saved badge, not the score.
+// Also used by the challenge results (challengeService.js).
+export const badgeSaved = (r) => !!(r.tier && r.best_tier && tierRank(r.best_tier) >= tierRank(r.tier));
+export const NOT_SAVED_LINE = 'Your badge didn’t save. Try again in a moment.';
+
 export async function getQuizResult(attemptId) {
   const r = await repo.getQuizResult(attemptId);
   const sport = r.sport;
   const tierLabel = r.tier ? TIER_LABEL[r.tier] : null;
   const pts = r.points_awarded;
+  const saved = badgeSaved(r);
 
   const lines = [];
   const retryLine = `You need ${QUIZ_PASS_PCT}% to pass. Review the lessons below and try again.`;
-  if (r.practice) {                     // retake of a finished Final: no points, badge unchanged
-    lines.push(PRACTICE_RESULT);
-    lines.push(r.passed ? PRACTICE_BADGE : retryLine);
-  } else {
-    lines.push(pts > 0 ? `+${pts} pts for your correct answers!` : 'No new points this time. You already earned them on an earlier try.');
-    if (r.passed) {
-      lines.push(`You earned the ${r.badge_name} badge.`);
-      if (r.best_tier && tierRank(r.best_tier) > tierRank(r.tier)) lines.push(`You still keep your ${TIER_LABEL[r.best_tier]} badge.`);
-    } else {
-      lines.push(retryLine);
-    }
-  }
+  // A retake of a finished Final gives no points, but its score still counts for the badge (012).
+  if (r.practice) lines.push(PRACTICE_RESULT);
+  else lines.push(pts > 0 ? `+${pts} pts for your correct answers!` : 'No new points this time. You already earned them on an earlier try.');
+  if (!r.passed) lines.push(retryLine);
+  else if (saved) lines.push(`You earned the ${r.badge_name} badge.`);
+  else if (r.tier) lines.push(NOT_SAVED_LINE);
+  if (r.best_tier && tierRank(r.best_tier) > tierRank(r.tier)) lines.push(`You still keep your ${TIER_LABEL[r.best_tier]} badge.`);
 
   return {
     title: r.passed ? 'Sport final passed!' : 'Almost there!',
@@ -136,7 +138,8 @@ export async function getQuizResult(attemptId) {
     practice: !!r.practice,
     chip: `${sport.name} · Sport final`,
     tier: r.tier ?? 'locked',
-    badgeLabel: tierLabel ? (r.practice ? `Practice score · ${tierLabel}` : `${tierLabel} badge`) : 'No badge yet',
+    badgeLabel: tierLabel ? `${tierLabel} ${saved ? 'badge' : 'score'}` : 'No badge yet',
+    badgeSaved: saved,
     badgeName: r.badge_name,
     tiers: TIERS.map((t) => ({ ...t, you: t.id === r.tier })),
     hint: nextTierHint(r.tier),

@@ -42,8 +42,9 @@ export const QUIZ_PASS_PCT = 70;
 
 // Shown on a finished lesson, a passed challenge level or a retaken Sport Final (008_replay_practice.sql).
 export const PRACTICE_TEXT = 'Practice mode · you already earned the rewards here.';
-export const PRACTICE_RESULT = 'Practice run · no points or badges this time.';
-export const PRACTICE_BADGE = 'Your badge stays as it was.';
+// Challenges and the Sport Final: a replay gives no points, but a better score still upgrades the badge (012).
+export const PRACTICE_BADGE_TEXT = 'Practice mode · no points, but a better score can still upgrade your badge.';
+export const PRACTICE_RESULT = 'Practice run · no points this time.';
 
 // Badge tiers (same cut-offs as tier_for() in supabase/schema.sql).
 export const TIERS = [

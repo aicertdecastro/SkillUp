@@ -4,6 +4,7 @@ import { SPORT_INFO, LESSON_MINUTES } from '../data/sportInfo.js';
 import { USERNAME_RE } from './authService.js';
 import { lessonHref } from './lessonService.js';
 import { challengeHref, isChallengeReady } from './challengeService.js';
+import { GAME_ORDER, GAME_NAME } from '../data/challengeUi.js';
 
 const STEP_LABEL = { learn: 'Learn', try: 'Try it', check: 'Quick check', play: 'Play' };
 const STATUS_LABEL = { complete: 'Complete', up_next: 'Up next', in_progress: 'In progress', not_started: 'Not started' };
@@ -84,9 +85,37 @@ export function playerTitle(home) {
 
 const SHELF_SIZE = 6;
 
+const badgeLabel = (b) => (b?.earned ? `${TIER_LABEL[b.tier]} · ${b.best_score}%` : 'Locked');
+
+// "See all badges": every badge, grouped by sport, in lesson order (challenges, then the Sport Final).
+function shapeBadgeGroups(home, catalog) {
+  const mine = new Map(home.badges.map((b) => [b.id, b]));
+  const rank = (b) => (b.source === 'quiz' ? GAME_ORDER.length : GAME_ORDER.indexOf(b.challenge_type));
+  return home.sports.map((s) => {
+    const list = catalog.filter((b) => b.sport_id === s.id).sort((a, b) => rank(a) - rank(b));
+    const earned = list.filter((b) => mine.get(b.id)?.earned).length;
+    return {
+      sportName: s.name,
+      countText: `${earned} / ${list.length}`,
+      badges: list.map((b) => {
+        const m = mine.get(b.id);
+        return {
+          name: b.name,
+          tier: m?.earned ? m.tier : 'locked',
+          label: badgeLabel(m),
+          howTo: b.source === 'quiz' ? 'Sport Final' : `${GAME_NAME[b.challenge_type]} challenge`,
+        };
+      }),
+    };
+  });
+}
+
 export async function getProfile() {
-  const home = await homeRepo.getHome();
+  const [home, catalog] = await Promise.all([homeRepo.getHome(), homeRepo.getBadgeCatalog()]);
   return {
+    badgeCount: `${fmt(home.badges_earned)} / ${fmt(catalog.length)} earned`,
+    badgeTotal: catalog.length,
+    badgeGroups: shapeBadgeGroups(home, catalog),
     ...shapeHeader(home),
     userId: home.profile.id,
     pointsNumber: fmt(home.points),
@@ -101,7 +130,7 @@ export async function getProfile() {
       .map((b) => ({
       name: b.name,
       tier: b.earned ? b.tier : 'locked',
-      label: b.earned ? `${TIER_LABEL[b.tier]} · ${b.best_score}%` : 'Locked',
+      label: badgeLabel(b),
     })),
     tracker: home.sports.map((s) => ({
       id: s.id,
