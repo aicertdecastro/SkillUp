@@ -53,12 +53,6 @@ someone who wants their own separate copy of the database.
   Server uses another port (for example 5501) if 5500 is busy.
 - **Where your data goes:** accounts and progress you create are stored in the team's database.
 
-> **For the team, before sharing the project:**
-> - Make sure all SQL files up to `012_replay_badges.sql` have been run.
-> - Open the Supabase dashboard and check the project isn't **paused**. Free projects pause after a period
->   of no use; click **Restore** if needed.
-> - Run `demo_jamie.sql` the day before a demo.
-> - Send any demo password privately. Never put it in this README or the repository.
 
 ---
 
