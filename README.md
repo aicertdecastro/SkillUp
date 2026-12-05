@@ -4,7 +4,7 @@ SkillUp is a sports-learning website for young learners who are new to **basketb
 soccer**. Learners read short lessons, practise with challenge games, take a final quiz for each sport,
 and earn points, streaks and badges along the way.
 
-> Built by our team as an **HCI (Human-Computer Interaction) course project**.
+> Built by our team as an *Web Systems** and **HCI (Human-Computer Interaction) course project**.
 
 ---
 
