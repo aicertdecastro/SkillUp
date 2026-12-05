@@ -26,6 +26,7 @@ export function mount(root, C) {
           <span class="clock" id="clock" aria-live="off">${seconds} s</span>
         </div>
         <p class="ch-sub">${esc(c.scenario)}</p>
+        <button type="button" class="start-btn start-btn--main" data-start>START!</button>
         <div class="court court--side">
           ${artFor(C.sportId).play(c)}
           <div>${c.pieces.map((p) => `
@@ -34,13 +35,13 @@ export function mount(root, C) {
           </div>
         </div>
         <div class="options" id="options">
-          ${c.options.map((o, i) => `<button type="button" class="option" data-choice="${i}" disabled>${esc(o)}</button>`).join('')}
+          ${c.options.map((o, i) => `<button type="button" class="option" data-choice="${i}" aria-disabled="true">${esc(o)}</button>`).join('')}
         </div>
         ${statusBar()}
       </section>
       <aside class="ch-side">
         ${howToBox(C.howTo)}
-        <button type="button" class="start-btn" id="start">START!</button>
+        <button type="button" class="start-btn start-btn--side" data-start>START!</button>
         <section class="ch-box">
           <h2>Smart play tips</h2>
           <ul class="reminders">${(c.tips ?? []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -52,12 +53,41 @@ export function mount(root, C) {
   const $ = (q) => root.querySelector(q);
   const status = $('#status');
   const options = () => root.querySelectorAll('[data-choice]');
+  // START is in the sidebar on desktop and in the main card (above the court) at <= 1094 px;
+  // CSS shows one of the two, and both always share the same state.
+  const startBtns = root.querySelectorAll('[data-start]');
+  const setStartDisabled = (on) => startBtns.forEach((b) => { b.disabled = on; });
 
-  function setOptions(on) { options().forEach((b) => { b.disabled = !on; }); }
+  // aria-disabled, not disabled: an idle tap still reaches the click handler and gets a hint.
+  function setOptions(on) { options().forEach((b) => b.setAttribute('aria-disabled', String(!on))); }
+  function nudgeStart() {
+    toast('Press START first!');
+    startBtns.forEach((btn) => {
+      btn.classList.remove('is-nudge');
+      void btn.offsetWidth;                // restart the pulse on every tap
+      btn.classList.add('is-nudge');
+    });
+  }
+  // One column (<= 1094 px): bring the clock, court and answers on screen together;
+  // if they don't all fit, at least the court and the answers. Smallest scroll that does it.
+  function revealPlay() {
+    if (!matchMedia('(max-width: 1094px)').matches) return;
+    const head = $('.play-head').getBoundingClientRect();
+    const court = $('.court').getBoundingClientRect();
+    const opts = $('#options').getBoundingClientRect();
+    const room = innerHeight - 24;
+    const top = opts.bottom - head.top <= room ? head.top : court.top;
+    let dy = Math.max(0, opts.bottom - (innerHeight - 12));   // answers' bottom edge on screen…
+    if (top - dy < 12) dy = top - 12;                         // …without pushing the top part off
+    if (Math.abs(dy) < 2) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
+  }
   function showClock() { $('#clock').textContent = `${Math.max(left, 0)} s`; $('#clock').classList.toggle('is-low', left <= 2); }
 
   async function start() {
     if (busy || state === 'running') return;
+    revealPlay();
     busy = true;
     try {
       attemptId = (await ch.startTry(L.id, true)).attempt_id;   // the server's clock starts now
@@ -66,7 +96,7 @@ export function mount(root, C) {
       hideStatus(status);
       options().forEach((b) => b.classList.remove('is-right', 'is-wrong'));
       setOptions(true);
-      $('#start').disabled = true;
+      setStartDisabled(true);
       showClock();
       timer = setInterval(() => {
         left -= 1;
@@ -104,16 +134,19 @@ export function mount(root, C) {
       toast(auth.friendlyError(err));
       state = 'done';
     } finally {
-      $('#start').disabled = false;
+      setStartDisabled(false);
       busy = false;
     }
   }
 
   root.addEventListener('click', (e) => {
-    if (e.target.closest('#start, [data-retry]')) return start();
+    if (e.target.closest('[data-start], [data-retry]')) return start();
     const o = e.target.closest('[data-choice]');
-    if (o) choose(Number(o.dataset.choice));
+    if (!o) return;
+    if (state !== 'running') return nudgeStart();     // idle: before START or after an answer
+    choose(Number(o.dataset.choice));                  // choose() also checks state === 'running'
   });
+  startBtns.forEach((b) => b.addEventListener('animationend', () => b.classList.remove('is-nudge')));
 
   return { destroy() { clearInterval(timer); } };
 }

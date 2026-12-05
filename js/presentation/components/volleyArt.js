@@ -32,14 +32,16 @@ export function zonesCourt() {
 }
 
 // Close-up of the side line: court on the left, outside on the right, the ball touching the line (Rules: in or out?).
+// On phones css/challenge.css shows the two-line "svg-narrow" label and makes svg-lg labels bigger (NET, OUTSIDE).
 export function lineView() {
   return `
     <svg class="court-svg" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
       <rect x="0" y="0" width="50" height="60" fill="var(--court, #f2a93b)"/>
       <rect x="50" y="0" width="50" height="60" fill="${OUTSIDE}"/>
       <rect x="47.5" y="0" width="4.5" height="60" fill="#fff"/>
-      <text x="24" y="10" text-anchor="middle" font-size="3.3" font-weight="900" fill="${NAVY}" font-family="Nunito, sans-serif" letter-spacing=".3">INSIDE THE COURT</text>
-      <text x="76" y="10" text-anchor="middle" font-size="3.3" font-weight="900" fill="#fff" font-family="Nunito, sans-serif" letter-spacing=".3">OUTSIDE</text>
+      <text class="svg-wide" x="24" y="10" text-anchor="middle" font-size="3.3" font-weight="900" fill="${NAVY}" font-family="Nunito, sans-serif" letter-spacing=".3">INSIDE THE COURT</text>
+      <text class="svg-narrow" x="24" y="9" text-anchor="middle" font-size="3.3" font-weight="900" fill="${NAVY}" font-family="Nunito, sans-serif" letter-spacing=".3"><tspan x="24">INSIDE</tspan><tspan x="24" dy="5">THE COURT</tspan></text>
+      <text class="svg-lg" x="76" y="10" text-anchor="middle" font-size="3.3" font-weight="900" fill="#fff" font-family="Nunito, sans-serif" letter-spacing=".3">OUTSIDE</text>
       <ellipse cx="54" cy="46" rx="7.5" ry="1.8" fill="${NAVY}" opacity=".25"/>
       ${ballSvg(54, 38, 7.5)}
     </svg>`;
@@ -61,7 +63,7 @@ export function netView(players = []) {
       <path d="M5 21h90M5 39h90" stroke="#fff" stroke-width="0.5" stroke-dasharray="2 2" fill="none"/>
       <rect x="0" y="28.6" width="100" height="2.8" fill="${NAVY}"/>
       <path d="M0 30h100" stroke="#fff" stroke-width="0.25" opacity=".6"/>
-      <text x="3" y="27.4" font-size="3.2" font-weight="900" fill="${NAVY}" font-family="Nunito, sans-serif">NET</text>
+      <text class="svg-lg" x="3" y="27.4" font-size="3.2" font-weight="900" fill="${NAVY}" font-family="Nunito, sans-serif">NET</text>
       ${flash}
     </svg>`;
 }
@@ -91,14 +93,15 @@ export function handPos() {
 
 // Underhand server. lift 0..1 = how far the hitting arm has swung (back → forward → up).
 // At 0.5 the fist meets the ball. ball = {x, y} draws the ball in flight instead of on the hand.
+// The floor is drawn far wider than the viewBox (svg overflow visible) so it runs to both edges of .timing-stage.
 export function server(lift = 0, ball = null) {
   const rad = ((200 + lift * 224) * Math.PI) / 180;
   const fx = SHOULDER.x + Math.cos(rad) * 13;
   const fy = SHOULDER.y - Math.sin(rad) * 13;
   const b = ball ?? BALL;
   return `
-    <svg viewBox="0 0 100 70" aria-hidden="true">
-      <rect x="0" y="${SERVE.floorY}" width="100" height="12" fill="var(--court, #f2a93b)"/>
+    <svg viewBox="0 0 100 70" overflow="visible" style="overflow:visible" aria-hidden="true">
+      <rect x="-200" y="${SERVE.floorY}" width="500" height="12" fill="var(--court, #f2a93b)"/>
       <path d="M${SERVE.endLineX} ${SERVE.floorY}v2.5" stroke="#fff" stroke-width="1.2"/>
       <path d="M${SERVE.netX} ${SERVE.floorY}V${SERVE.netTop}" stroke="${NAVY}" stroke-width="1"/>
       <rect x="${SERVE.netX - 1.2}" y="${SERVE.netTop}" width="2.4" height="13" fill="#fff" stroke="${NAVY}" stroke-width=".5"/>

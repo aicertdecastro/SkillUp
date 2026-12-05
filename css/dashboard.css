@@ -15,16 +15,17 @@
   font-family: var(--font-head); font-size: 20px; line-height: 1; color: var(--navy); text-decoration: none; white-space: nowrap;
 }
 .chip img { width: 26px; height: 26px; object-fit: contain; }
-.chip--continue { min-width: 0; flex-shrink: 1; overflow: hidden; background: var(--yellow); box-shadow: 0 4px 0 var(--yellow-shadow); font-family: var(--font-body); font-size: 15px; font-weight: 800; padding: 0 22px 0 18px; gap: 10px; }
+.chip--continue { background: var(--yellow); box-shadow: 0 4px 0 var(--yellow-shadow); font-family: var(--font-body); font-size: 15px; font-weight: 800; padding: 0 22px 0 18px; gap: 10px; }
 .chip--continue svg { width: 12px; height: 14px; flex: none; }
-.chip--continue span { overflow: hidden; text-overflow: ellipsis; }
+/* two lines: small "CONTINUE" above "Basketball · L4", so the whole text always shows */
+.chip--continue span { display: grid; line-height: 1.15; }
+.chip--continue small { font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
 .chip, .dash .avatar { flex-shrink: 0; }
-.chip--continue { flex-shrink: 1; }
 .dash .avatar { width: 44px; height: 44px; font-size: 20px; box-shadow: 0 3px 0 var(--navy); margin-left: 1px; }
 
 /* ---------- "Pick your sport!" ---------- */
 .pick-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 24px 32px 0; }
-.greet { color: var(--orange-deep); font-size: 15px; line-height: 22px; font-weight: 800; }
+.greet { color: var(--orange-text); font-size: 15px; line-height: 22px; font-weight: 800; }
 .pick-head h1 { font-size: 42px; line-height: 62px; margin-top: -4px; }
 .pager { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-family: var(--font-head); font-size: 20px; white-space: nowrap; }
 .pager button {
@@ -34,16 +35,17 @@
 .pager button svg { width: 20px; height: 20px; }
 .pager button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
 
-/* ---------- sport cards: 340 / 400 / 340 wide, 26 px apart ---------- */
-.sport-cards { display: flex; justify-content: center; align-items: flex-start; gap: 26px; padding-top: 9px; height: 330px; }
+/* ---------- sport cards: 340 / 400 / 340 wide, 26 px apart (they shrink together on smaller laptops) ---------- */
+.sport-cards { display: flex; justify-content: center; align-items: flex-start; gap: 26px; padding: 9px 24px 0; height: 330px; }
 .sport-card {
   --accent: var(--basketball); --accent-shadow: var(--basketball-shadow);
-  width: 340px; margin-top: 15px; padding: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--slate);
+  flex: 0 1 340px; min-width: 0; margin-top: 15px; padding: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--slate);
   background: #fffbf7; border: 6px solid var(--accent); border-radius: 28px; box-shadow: 0 10px 0 var(--accent-shadow);
   transition: transform var(--speed);
 }
 .sport-card:hover { transform: translateY(-3px); }
-.sport-card .art { position: relative; height: 160px; border-radius: 22px; background: var(--accent); display: grid; place-items: center; }
+/* padding-top: the picture sits a little lower, under the sticker ("LESSON 4" is wider than the old "LVL 4") */
+.sport-card .art { position: relative; height: 160px; padding-top: 30px; border-radius: 22px; background: var(--accent); display: grid; place-items: center; }
 .sport-card .art img { width: 92px; height: 92px; }
 .sport-card .tag {
   position: absolute; left: 14px; top: 12px; padding: 3px 11px 2px; transform: rotate(-6deg);
@@ -56,7 +58,7 @@
 .bar { height: 18px; margin: 4px 4px 0; background: #f5eadb; border: 3px solid var(--slate); border-radius: 9px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
 
-.sport-card.is-selected { width: 400px; margin-top: 0; background: var(--white); color: var(--navy); }
+.sport-card.is-selected { flex-basis: 400px; margin-top: 0; background: var(--white); color: var(--navy); }
 .sport-card.is-selected .art { height: 190px; }
 .sport-card.is-selected .art img { width: 110px; height: 110px; }
 .sport-card.is-selected .tag { color: var(--navy); border-color: var(--navy); box-shadow: 0 4px 0 var(--navy); }
@@ -65,8 +67,8 @@
 .sport-card.is-selected .bar { border-color: var(--navy); }
 
 .dots { display: flex; justify-content: center; align-items: center; gap: 10px; height: 14px; }
-.dots i { width: 14px; height: 14px; border: 3px solid var(--navy); border-radius: 7px; }
-.dots i.on { width: 40px; background: var(--orange); }
+.dots button { width: 14px; height: 14px; padding: 0; border: 3px solid var(--navy); border-radius: 7px; background: transparent; cursor: pointer; }
+.dots button.on { width: 40px; background: var(--orange); }
 
 /* ---------- about this sport: 1100 × 257 ---------- */
 .about { border-top: 4px solid var(--divider); margin-top: 26px; padding: 28px 0 27px; }
@@ -81,42 +83,70 @@
   background: var(--peach); border: 3px solid var(--navy); border-radius: 9px;
 }
 .about-card h2 { font-size: 52px; line-height: 77px; margin-top: 6px; }
+.about-card > div:first-child { min-width: 0; }
 .about-card p { max-width: 600px; font-size: 18px; line-height: 27px; font-weight: 600; }
-.about-side { flex: none; width: 399px; padding-top: 24px; }
+.about-side { flex: 0 1 399px; min-width: 0; padding-top: 24px; }
 .facts { display: flex; gap: 12px; }
-.fact { width: 126px; height: 71px; display: grid; place-content: center; text-align: center; background: var(--peach); border: 3px solid var(--navy); border-radius: 14px; }
+.fact { flex: 0 1 126px; min-width: 0; height: 71px; display: grid; place-content: center; text-align: center; background: var(--peach); border: 3px solid var(--navy); border-radius: 14px; }
 .fact b { font-family: var(--font-head); font-weight: 400; font-size: 24px; line-height: 30px; white-space: nowrap; }
 .fact small { font-size: 13px; line-height: 16px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 .about-actions { display: flex; gap: 15px; margin-top: 17px; }
 .about-actions .btn { height: 52px; }
-.about-actions .btn--orange { width: 239px; }
-.about-actions .btn--blue { width: 145px; padding: 0; }
+.about-actions .btn--orange { flex: 0 1 239px; min-width: 0; }
+.about-actions .btn--blue { flex: 0 1 145px; min-width: 0; padding: 0; }
+
+/* laptops narrower than the 1440 design: tighter top bar so the stats and avatar still fit */
+@media (min-width: 1095px) and (max-width: 1365px) {
+  .dash .topbar { padding: 0 22px; }
+  .dash .wordmark { margin-right: 14px; }
+  .nav a { padding: 0 12px; }
+  .stats { gap: 10px; }
+  .chip { padding: 0 11px 0 6px; gap: 7px; }
+  .chip--continue { padding: 0 14px 0 12px; }
+}
+/* smallest laptops (1095-1279): a little tighter again so the full Continue chip and the avatar fit */
+@media (min-width: 1095px) and (max-width: 1279px) {
+  .dash .wordmark { margin-right: 10px; }
+  .nav a { padding: 0 9px; }
+  .nav a[aria-current='page'] { padding: 0 12px; margin-right: 4px; }
+  .stats { gap: 7px; }
+  .chip { padding: 0 9px 0 5px; gap: 5px; }
+  .chip--continue { padding: 0 12px 0 10px; gap: 8px; }
+}
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1094px) {
   .dash .topbar { height: auto; flex-wrap: wrap; row-gap: 12px; padding: 18px 24px 16px; }
   .stats { margin-left: 0; width: 100%; flex-wrap: wrap; }
   .about-card { flex-direction: column; }
-  .about-side { width: auto; padding-top: 0; }
+  .about-side { flex: none; width: auto; padding-top: 0; }
 }
 @media (max-width: 1094px) {
   .sport-cards { height: auto; flex-direction: column; align-items: center; gap: 22px; padding: 20px 16px 10px; }
-  .sport-card, .sport-card.is-selected { width: min(400px, 100%); margin-top: 0; }
+  .sport-card, .sport-card.is-selected { flex: none; width: min(400px, 100%); margin-top: 0; }
   .dots { display: none; }
 }
 @media (max-width: 600px) {
-  .nav { flex-wrap: wrap; }
-  .nav a { padding: 0 10px; }
+  /* top bar as 4 rows: wordmark + avatar | menu | points, streak, badges | Continue.
+     .stats becomes "contents" so its chips and the avatar are placed straight on the top bar grid. */
+  .dash .topbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 12px 8px; padding: 14px; }
+  .dash .wordmark { grid-row: 1; grid-column: 1 / 3; margin: 0; }
+  .stats { display: contents; }
+  .dash .avatar { grid-row: 1; grid-column: 3; justify-self: end; }
+  .nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: nowrap; gap: 4px; }
+  .nav a, .nav a[aria-current='page'] { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 4px; margin: 0; font-size: 14px; }
+  .stats > .chip:not(.chip--continue) { grid-row: 3; min-width: 0; height: 34px; justify-content: center; padding: 0 8px 0 5px; gap: 5px; font-size: 15px; box-shadow: 0 3px 0 var(--navy); }
+  .stats > .chip:not(.chip--continue) img { width: 20px; height: 20px; }
+  .chip--continue { grid-row: 4; grid-column: 1 / -1; justify-content: center; }
   .pick-head { padding: 18px 16px 0; align-items: center; }
   .pick-head h1 { font-size: 32px; line-height: 44px; }
   .pager { margin-top: 0; }
   .pager button { width: 42px; height: 42px; }
-  .chip { font-size: 17px; height: 38px; }
   .about-card { max-width: calc(100% - 24px); padding: 18px; }
   .about-card h2 { font-size: 40px; line-height: 52px; }
   .facts { gap: 8px; }
-  .fact { flex: 1; width: auto; }
+  .fact { flex: 1; }
   .fact small { letter-spacing: 1px; }
   .about-actions { flex-wrap: wrap; }
-  .about-actions .btn--orange, .about-actions .btn--blue { width: 100%; }
+  .about-actions .btn--orange, .about-actions .btn--blue { flex: 1 1 100%; }
 }

@@ -66,12 +66,13 @@ const ballSvg = (b) =>
 
 // Free-throw shooter for the Timing bar. ball = {x, y} draws the ball in flight
 // (behind the rim and net, so it passes through the ring); null = ball in hand.
+// The floor is drawn far wider than the viewBox (svg overflow visible) so it runs to both edges of .timing-stage.
 export function shooter(lift = 0, ball = null) {
   const h = handPos(lift);
   const hy = h.y + COURT.ballR;
   return `
-    <svg viewBox="0 0 100 70" aria-hidden="true">
-      <rect x="0" y="58" width="100" height="12" fill="var(--court, #f59a4a)"/>
+    <svg viewBox="0 0 100 70" overflow="visible" style="overflow:visible" aria-hidden="true">
+      <rect x="-200" y="58" width="500" height="12" fill="var(--court, #f59a4a)"/>
       <path d="M84 10h12v14H84z" fill="#fff" stroke="${NAVY}" stroke-width="1.2"/>
       ${ball ? ballSvg(ball) : ''}
       <path d="M80 24h10" stroke="#ff7a1a" stroke-width="1.6"/>

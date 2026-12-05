@@ -1,7 +1,7 @@
 // BUSINESS LAYER · turns get_lesson() data into what the lesson page shows.
 import * as repo from '../data/lessonRepository.js';
 import { LESSON_MINUTES } from '../data/sportInfo.js';
-import { SPORT_IDS, STEPS, WAYS_TO_EARN, ACTIVITY_LABEL, ACTIVITY_LABEL_BY_SPORT, COACH_TIPS, PRACTICE_TEXT } from '../data/lessonUi.js';
+import { SPORT_IDS, STEPS, WAYS_TO_EARN, LESSON_POINTS, ACTIVITY_LABEL, ACTIVITY_LABEL_BY_SPORT, COACH_TIPS, PRACTICE_TEXT } from '../data/lessonUi.js';
 import { challengeHref, isChallengeReady } from './challengeService.js';
 
 const STATUS_LABEL = { complete: 'Done', up_next: 'Up next', in_progress: 'In progress', not_started: 'Not started' };
@@ -75,6 +75,7 @@ function shape(d) {
     practiceNote: d.progress.completed ? PRACTICE_TEXT : null,   // replay: no new points
     back: lesson.lesson_no > 1 ? lessonHref(sport.id, lesson.lesson_no - 1) : 'dashboard.html',
     footer: footer(d),
+    // Not shown yet: the step tabs are hidden until the other steps are built.
     steps: STEPS.map((s, i) => ({ ...s, n: i + 1, current: s.id === 'learn' })),
     video: {
       url: lesson.video_url,
@@ -105,7 +106,10 @@ function shape(d) {
       earn: WAYS_TO_EARN,
       coach: COACH_TIPS.learn,
     },
-    pointsChip: `+${d.points_this_lesson} this lesson`,
+    // nothing earned here yet: say what finishing pays instead of "+0 this lesson"
+    pointsChip: Number(d.points_this_lesson) === 0 && !d.progress.completed
+      ? `Finish = +${LESSON_POINTS} pts`
+      : `+${d.points_this_lesson} this lesson`,
     otherSports: SPORT_IDS.map((id) => ({ id, current: id === sport.id, href: lessonHref(id) })),
   };
 }

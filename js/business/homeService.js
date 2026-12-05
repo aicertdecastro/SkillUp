@@ -25,7 +25,8 @@ function shapeContinue(c) {
   if (!c) return null;  // every lesson finished
   return {
     sportId: c.sport_id,
-    short: `${c.sport_name}, Lesson ${c.lesson_no}`,
+    short: `${c.sport_name} · L${c.lesson_no}`,                    // fits the top-bar chip: "Basketball · L4"
+    label: `Continue: ${c.sport_name}, Lesson ${c.lesson_no}`,     // full text for screen readers and the tooltip
     title: `${c.sport_name} · Lesson ${c.lesson_no}: ${c.title}`,
     nextStep: `Next step: ${STEP_LABEL[c.step] ?? 'Learn'} · about ${LESSON_MINUTES[c.lesson_no - 1] ?? 8} minutes`,
     href: lessonHref(c.sport_id, c.lesson_no),
@@ -60,7 +61,7 @@ export async function getDashboard() {
         percent: Math.round((100 * s.lessons_done) / s.lessons_total),
         // sticker on the card: the lesson you're on, NEW! if not started, DONE! if finished
         tag: s.lessons_done === 0 && next?.status !== 'in_progress' ? 'NEW!'
-           : next ? `LVL ${next.lesson_no}` : 'DONE!',
+           : next ? `LESSON ${next.lesson_no}` : 'DONE!',
         nextLessonNo: next?.lesson_no ?? null,
         playHref: next ? lessonHref(s.id, next.lesson_no) : null,
         reviewHref: lessonHref(s.id, 1),                // every lesson done: go back and review (no new rewards)

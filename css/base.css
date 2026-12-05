@@ -6,7 +6,8 @@
   --orange: #ff7a1a;
   --orange-light: #ff8b39;
   --orange-shadow: #b8460a;
-  --orange-deep: #c2510a;
+  --orange-deep: #c2510a;   /* shadows and borders */
+  --orange-text: #a8430a;   /* small orange TEXT: 5.65:1 on cream, 6.05:1 on white (WCAG AA) */
   --blue: #1f64d6;
   --blue-shadow: #143f8a;
   --cream: #fff6e9;
@@ -119,13 +120,6 @@ img { display: block; }
   transition: opacity var(--speed), transform var(--speed); pointer-events: none;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* Laptops narrower than the 1440 px design: shrink the whole page evenly instead of rearranging it */
-@media (max-width: 1439px) { .app { zoom: .94; } }
-@media (max-width: 1353px) { .app { zoom: .88; } }
-@media (max-width: 1267px) { .app { zoom: .82; } }
-@media (max-width: 1180px) { .app { zoom: .76; } }
-@media (max-width: 1094px) { .app { zoom: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

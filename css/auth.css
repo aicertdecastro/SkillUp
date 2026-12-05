@@ -31,7 +31,8 @@ body.auth-page {
 
 /* forgot / reset password */
 .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.text-link { font-size: 13px; font-weight: 800; color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+/* padding makes a 26 px tall tap area; the negative margin cancels it so nothing moves */
+.text-link { display: inline-block; padding: 4px 2px; margin: -4px -2px; font-size: 13px; font-weight: 800; color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
 .text-link:hover { color: var(--blue-shadow); }
 .auth-note {
   margin: 0 0 16px; padding: 10px 14px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.45;

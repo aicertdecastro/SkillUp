@@ -48,7 +48,6 @@ export function mount(root, C) {
           <button type="button" class="btn btn--orange shoot" id="shoot">START</button>
           <span class="ch-pill">Hits <b id="hits">0/${esc(s.hits_to_pass)}</b></span>
           <span class="tries" id="marks" aria-label="Tries"></span>
-          <button type="button" class="btn" id="again" hidden>Try again</button>
         </div>
         <p class="tip" id="tip" aria-live="polite"></p>
         ${statusBar()}
@@ -115,7 +114,7 @@ export function mount(root, C) {
     if (running || finished || busy) return;
     try { await ensureAttempt(); } catch (err) { toast(auth.friendlyError(err)); return; }
     cancelAnimationFrame(frame);
-    $('#tip').textContent = '';
+    // #tip stays: the coach's tip is read while the next try starts; the next grade replaces it.
     $('#flash').hidden = true;
     place(0);
     running = true;
@@ -146,7 +145,10 @@ export function mount(root, C) {
     endTry((performance.now() - startedAt) / sweepMs);
   }
 
+  // Sends the totals. If that fails (e.g. no internet) the learner can press Save again:
+  // the same hits/tries are sent once more (finished stays true, so no new shots meanwhile).
   async function finish() {
+    if (busy) return;
     finished = true;
     busy = true;
     shootBtn.disabled = true;
@@ -154,13 +156,17 @@ export function mount(root, C) {
       const r = await ch.finishTiming(attemptId, hits, tries);
       if (r.passed) {
         playCelebrate();
-        showStatus(status, { tone: 'pass', title: ch.passText(L.no, r.points_awarded), text: tips.hit ?? '', resultHref: r.resultHref });
+        showStatus(status, { tone: 'pass', title: ch.passText(L.no, r.points_awarded), text: tips.hit ?? '', resultHref: r.resultHref, retry: true });
       } else {
         showStatus(status, { tone: 'fail', title: `${hits} of ${tries} hits.`, text: `You need ${s.hits_to_pass} to pass.`, resultHref: r.resultHref, retry: true });
       }
-      $('#again').hidden = false;
     } catch (err) {
-      toast(auth.friendlyError(err));
+      if (/try is finished/i.test(err?.message ?? '')) {
+        // the server already closed this try (e.g. the first save arrived): just offer a new game
+        showStatus(status, { tone: 'fail', text: auth.friendlyError(err), retry: true });
+      } else {
+        showStatus(status, { tone: 'fail', text: 'We couldn’t save your score. Check your internet and press Save again.', saveRetry: true, retry: true });
+      }
     } finally {
       busy = false;
     }
@@ -174,8 +180,8 @@ export function mount(root, C) {
       cancelAnimationFrame(frame);
       tries = 0; hits = 0; marks = []; finished = false;
       hideStatus(status);
-      $('#again').hidden = true;
-      $('#tip').textContent = '';
+      $('#tip').textContent = '';                   // brand-new game: clear the last tip
+      $('#tip').className = 'tip';
       $('#flash').hidden = true;
       shootBtn.disabled = false;
       shootBtn.textContent = 'START';
@@ -190,11 +196,17 @@ export function mount(root, C) {
 
   root.addEventListener('click', (e) => {
     if (e.target.closest('#shoot')) return shoot();
-    if (e.target.closest('#again, [data-retry]')) return again();
+    if (e.target.closest('[data-save-retry]')) return finish();
+    if (e.target.closest('[data-retry]')) return again();
   });
+  // Space shoots only when nothing else has focus (or SHOOT itself has it). On any other
+  // button, link or field, Space keeps its normal job (e.g. pressing "Try again").
   const onKey = (e) => {
-    if (e.code !== 'Space' || e.target.closest?.('input, textarea')) return;
-    e.preventDefault();
+    if (e.code !== 'Space') return;
+    const t = e.target;
+    if (t !== shootBtn && t !== document.body && t !== document.documentElement) return;
+    e.preventDefault();                             // no page scroll, no second click from the button
+    if (e.repeat) return;                           // holding Space = one shot
     if (!shootBtn.disabled) shoot();
   };
   document.addEventListener('keydown', onKey);

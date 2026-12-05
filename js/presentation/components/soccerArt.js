@@ -19,6 +19,7 @@ function ballSvg(x, y, r) {
     </g>`;
 }
 
+// Label classes (svg-band, svg-goal) get bigger on phones in css/challenge.css, so they stay readable.
 // Pitch seen from above, their goal at the top, your goal at the bottom, 4 bands
 // (Positions: find each player's area / line up 2-3-1). bands = labels from the top down.
 const BANDS = [7, 25, 45, 63, 74];             // band edges (y)
@@ -26,7 +27,7 @@ export function bandsPitch(bands = ['Attack', 'Middle', 'Defense', 'Goal area'])
   const stripes = Array.from({ length: 8 }, (_, i) =>
     `<rect x="0" y="${i * 10}" width="100" height="10" fill="${GRASS[i % 2]}"/>`).join('');
   const labels = bands.map((b, i) =>
-    `<text x="4" y="${BANDS[i] + 4}" font-size="3" ${FONT} fill="#fff" opacity=".9" letter-spacing=".3">${b.replace(/[<&]/g, '')}</text>`).join('');
+    `<text class="svg-band" x="4" y="${BANDS[i] + 4}" font-size="3" ${FONT} fill="#fff" opacity=".9" letter-spacing=".3">${b.replace(/[<&]/g, '')}</text>`).join('');
   const edges = BANDS.slice(1, -1).map((y) => `<path d="M2 ${y}h96" stroke="#fff" stroke-width="0.5" stroke-dasharray="2 1.5"/>`).join('');
   return `
     <svg class="court-svg" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
@@ -36,9 +37,9 @@ export function bandsPitch(bands = ['Attack', 'Middle', 'Defense', 'Goal area'])
       ${edges}
       ${labels}
       <rect x="40" y="3.5" width="20" height="3.5" fill="#fff" opacity=".85"/>
-      <text x="50" y="2.9" text-anchor="middle" font-size="2.6" ${FONT} fill="#fff" letter-spacing=".4">THEIR GOAL</text>
+      <text class="svg-goal svg-goal--top" x="50" y="2.9" text-anchor="middle" font-size="2.6" ${FONT} fill="#fff" letter-spacing=".4">THEIR GOAL</text>
       <rect x="40" y="74" width="20" height="3.2" fill="#fff" opacity=".85"/>
-      <text x="50" y="79.6" text-anchor="middle" font-size="2.6" ${FONT} fill="#fff" letter-spacing=".4">YOUR GOAL</text>
+      <text class="svg-goal svg-goal--bottom" x="50" y="79.6" text-anchor="middle" font-size="2.6" ${FONT} fill="#fff" letter-spacing=".4">YOUR GOAL</text>
     </svg>`;
 }
 
@@ -78,6 +79,7 @@ export function handPos(lift = 0) {
 
 // Kicker with the goal on the right. lift 0..1 = how far the kicking leg has swung
 // (back → through the ball → up). ball = {x, y} draws the ball in flight instead of rolling.
+// The floor is drawn far wider than the viewBox (svg overflow visible) so it runs to both edges of .timing-stage.
 export function kicker(lift = 0, ball = null) {
   const th = ((-45 + lift * 110) * Math.PI) / 180;
   const fx = HIP.x + Math.sin(th) * LEG;
@@ -86,8 +88,8 @@ export function kicker(lift = 0, ball = null) {
   const net = [34, 38, 42, 46, 50, 54].map((y) => `M${KICK.postX} ${y}H${KICK.backX}`).join('')
     + [89, 92, 95].map((x) => `M${x} ${KICK.barY}V${KICK.floorY}`).join('');
   return `
-    <svg viewBox="0 0 100 70" aria-hidden="true">
-      <rect x="0" y="${KICK.floorY}" width="100" height="12" fill="var(--court, #3fae5e)"/>
+    <svg viewBox="0 0 100 70" overflow="visible" style="overflow:visible" aria-hidden="true">
+      <rect x="-200" y="${KICK.floorY}" width="500" height="12" fill="var(--court, #3fae5e)"/>
       ${ballSvg(b.x, b.y, KICK.ballR)}
       <path d="${net}" stroke="${NAVY}" stroke-width=".25" opacity=".55" fill="none"/>
       <path d="M${KICK.postX} ${KICK.floorY}V${KICK.barY}H${KICK.backX}V${KICK.floorY}" fill="none" stroke="#fff" stroke-width="1.4"/>

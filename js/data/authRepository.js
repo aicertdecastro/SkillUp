@@ -1,5 +1,5 @@
 // DATA LAYER · login, sign-up and session calls to Supabase Auth.
-import { supabase, setRememberMe } from './supabaseClient.js';
+import { supabase, setRememberMe, recoveryLinkToken, markRecovery, clearRecoveryFlag, hasRecoveryFlag } from './supabaseClient.js';
 
 export async function signUp({ email, password, username, displayName }) {
   const { data, error } = await supabase.auth.signUp({
@@ -41,6 +41,23 @@ export async function getSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   return data.session;
+}
+
+// True only in a tab opened from a reset-password email (see supabaseClient.js).
+export async function isRecoverySession() {
+  const session = await getSession();          // waits until Supabase has finished reading the link
+  if (!session) return false;
+  if (hasRecoveryFlag()) return true;
+  // Backup for the PASSWORD_RECOVERY event: the link's own token made this session.
+  if (recoveryLinkToken && session.access_token === recoveryLinkToken) {
+    markRecovery();
+    return true;
+  }
+  return false;
+}
+
+export function clearRecovery() {
+  clearRecoveryFlag();
 }
 
 export async function isUsernameAvailable(username) {

@@ -40,7 +40,10 @@ async function load() {
     data = await home.getProfile();
     const continueTab = data.tracker.findIndex((s) => s.id === data.continue?.sportId);
     tab = continueTab >= 0 ? continueTab : 0;
+    const firstRender = !content.querySelector('.profile-grid');
     render();
+    // profile.html#trophies: the shelf only exists after the data loads, so scroll to it here.
+    if (firstRender && location.hash === '#trophies') $('#trophies').scrollIntoView();
   } catch (err) {
     content.innerHTML = `<p class="load-error">${esc(auth.friendlyError(err))}</p>`;
   }
@@ -88,7 +91,7 @@ function render() {
         </section>` : `
         <section class="resume"><div><h2>Every lesson done. Amazing!</h2><p class="next">Replay challenges to upgrade your badges.</p></div></section>`}
 
-        <section class="shelf">
+        <section class="shelf" id="trophies">
           <div class="shelf-head">
             <h2>Trophy shelf</h2>
             <small>Bronze 70–84% · Silver 85–99% · Gold 100%</small>
@@ -117,7 +120,7 @@ function render() {
           </div>
           <ol class="lessons" role="tabpanel">
             ${data.tracker[tab].lessons.map((l) => `
-              <li class="${l.status}"><img src="assets/img/${STATUS_IMG[l.status]}.png" alt=""><a class="lesson-link" href="${l.href}">${esc(l.label)}</a><small>${esc(l.statusLabel)}</small></li>`).join('')}
+              <li class="${l.status}"><a class="lesson-link" href="${l.href}"><img src="assets/img/${STATUS_IMG[l.status]}.png" alt=""><span class="lesson-title">${esc(l.label)}</span> <small>${esc(l.statusLabel)}</small></a></li>`).join('')}
           </ol>
         </section>
       </div>

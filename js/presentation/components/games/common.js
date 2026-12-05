@@ -15,12 +15,14 @@ export function statusBar(id = 'status') {
   return `<div class="ch-status" id="${id}" role="status" aria-live="polite" hidden></div>`;
 }
 
-export function showStatus(el, { tone = 'info', title = '', text = '', resultHref = null, retry = false }) {
+// saveRetry: a "Save again" button (data-save-retry) for when the score couldn't be sent.
+export function showStatus(el, { tone = 'info', title = '', text = '', resultHref = null, retry = false, saveRetry = false }) {
   el.hidden = false;
   el.className = `ch-status ch-status--${tone}`;
   el.innerHTML = `
     <p>${title ? `<b>${esc(title)}</b> ` : ''}${esc(text)}</p>
     <span class="ch-status-actions">
+      ${saveRetry ? '<button type="button" class="btn btn--yellow" data-save-retry>Save again</button>' : ''}
       ${retry ? '<button type="button" class="btn" data-retry>Try again</button>' : ''}
       ${resultHref ? `<a class="btn btn--yellow" href="${resultHref}">See results</a>` : ''}
     </span>`;

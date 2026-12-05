@@ -1,21 +1,25 @@
 /* SkillUp · challenge games (Positions, Rules, Timing, Choose play).
    Same look as the lesson page: navy 3px outlines, solid bottom shadows, sport accent colour. */
 
-/* ================= top bar: game tabs ================= */
-.game-tabs { display: flex; gap: 8px; }
-.game-tab {
-  height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
-  font: 800 14px var(--font-body); color: var(--navy); text-decoration: none; cursor: pointer;
-  background: var(--white); border: 3px solid var(--navy); border-radius: 10px; box-shadow: 0 3px 0 var(--navy);
-}
-.game-tab:hover { background: var(--peach); }
-.game-tab[aria-current='page'] { background: var(--yellow); }
-.game-tab.is-passed:not([aria-current]) { background: var(--green-soft); }
-.game-tab.is-locked { opacity: .7; }
-.game-tab svg, .level-tab svg { width: 16px; height: 16px; }
-
 /* ================= page ================= */
 .challenge { padding: 18px 26px 30px; }
+
+/* game tabs ("Challenge:" row above the Level tabs). Bigger, headline font, current one in the sport
+   colour, so they don't look like the small sport tabs in the top bar. */
+.game-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 14px; }
+.game-tabs-label { font-size: 14px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); }
+.game-tab-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-tab {
+  height: 46px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  font: 400 19px var(--font-head); color: var(--navy); text-decoration: none; cursor: pointer;
+  background: var(--white); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy);
+}
+.game-tab:hover { background: var(--accent-soft, var(--peach)); }
+.game-tab[aria-current='page'] { background: var(--accent, var(--orange)); }
+.game-tab.is-passed:not([aria-current]) { background: var(--green-soft); }
+.game-tab.is-locked { opacity: .7; }
+.game-tab svg { width: 18px; height: 18px; }
+.level-tab svg { width: 16px; height: 16px; }
 .level-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .level-tab {
   height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px;
@@ -26,8 +30,8 @@
 .level-tab.is-locked { opacity: .7; }
 .level-tab .tick, .level-tab svg[viewBox='0 0 24 24'] { color: var(--green-shadow); }
 
-.ch-grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
-.ch-grid--left { grid-template-columns: 300px 1fr; }
+.ch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.ch-grid--left { grid-template-columns: 300px minmax(0, 1fr); }
 .ch-main, .ch-side {
   padding: 18px; background: var(--white); border: 4px solid var(--accent, var(--orange)); border-radius: 22px;
   box-shadow: 0 6px 0 var(--accent-shadow, var(--orange-shadow)); display: grid; gap: 14px;
@@ -38,6 +42,7 @@
 .ch-box { padding: 10px 12px; border: 3px solid var(--navy); border-radius: 14px; display: grid; gap: 6px; font-size: 13px; }
 .ch-box h2 { font-family: var(--font-body); font-size: 15px; font-weight: 900; }
 .ch-box .row { display: flex; justify-content: space-between; gap: 8px; }
+.ch-box .row small { font-size: 13px; }
 .how-to, .reminders { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .how-to li { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; }
 .how-to .num { width: 24px; height: 24px; font-size: 13px; background: var(--accent, var(--orange)); }
@@ -45,10 +50,11 @@
 .reminders b { font-weight: 900; }
 .ch-counts { display: flex; gap: 10px; }
 .ch-counts div { flex: 1; padding: 6px 10px; border: 3px solid var(--navy); border-radius: 12px; display: grid; }
-.ch-counts small { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; }
+.ch-counts small { font-size: 13px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
 .ch-counts b { font-family: var(--font-head); font-weight: 400; font-size: 26px; line-height: 1.1; }
-.ch-actions { display: flex; gap: 10px; }
-.ch-actions .btn { flex: 1; height: 46px; font-size: 18px; padding: 0 12px; }
+/* buttons side by side; when both don't fit on one line, each wraps to full width */
+.ch-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ch-actions .btn { flex: 1 1 auto; height: 46px; font-size: 16px; padding: 0 12px; white-space: nowrap; }
 .ch-actions .btn[aria-disabled='true'] { opacity: .55; }
 
 /* ================= pictures ================= */
@@ -57,17 +63,19 @@
 .court--side { aspect-ratio: 100 / 60; }
 .court-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .court-svg--over { pointer-events: none; }
+/* SVG labels with a phone-only version (see soccerArt.js / volleyArt.js) */
+.court-svg .svg-narrow { display: none; }
 
 .spot, .player, .piece { position: absolute; transform: translate(-50%, -50%); }
 .spot { display: grid; justify-items: center; gap: 2px; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; color: var(--navy); }
 .spot-ring {
   width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
-  border: 3px dashed var(--white); background: rgba(255,255,255,.25); font-family: var(--font-head); font-size: 20px; color: var(--white);
+  border: 3px dashed var(--navy); background: rgba(255,255,255,.85); font-family: var(--font-head); font-size: 20px; color: var(--navy);
 }
-.spot:hover .spot-ring, .spot:focus-visible .spot-ring { background: rgba(255,255,255,.5); }
+.spot:hover .spot-ring, .spot:focus-visible .spot-ring { background: var(--white); }
 .spot.is-filled .spot-ring { border: 3px solid var(--navy); background: var(--yellow); color: var(--navy); box-shadow: 0 3px 0 var(--navy); }
 .spot[disabled] { cursor: default; }
-.spot-label { font-size: 11px; font-weight: 900; padding: 1px 6px; background: var(--white); border: 2px solid var(--navy); border-radius: 6px; white-space: nowrap; }
+.spot-label { font-size: 13px; font-weight: 900; padding: 1px 7px; background: var(--white); border: 2px solid var(--navy); border-radius: 6px; white-space: nowrap; }
 
 .tokens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .token {
@@ -101,8 +109,8 @@
 .piece--mate { background: var(--blue); color: var(--white); }
 .piece--opp  { background: var(--red); color: var(--white); }
 .piece--gk   { background: #c6f04a; }
-.piece--empty { background: rgba(255,255,255,.35); border-style: dashed; box-shadow: none; font: 900 11px var(--font-body); }
-.open-tag { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font: 900 10px var(--font-body); font-style: normal; padding: 1px 6px; background: var(--green); border: 2px solid var(--navy); border-radius: 6px; color: var(--navy); }
+.piece--empty { background: rgba(255,255,255,.35); border-style: dashed; box-shadow: none; font: 900 13px var(--font-body); }
+.open-tag { position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font: 900 12px var(--font-body); font-style: normal; white-space: nowrap; padding: 1px 7px; background: var(--green); border: 2px solid var(--navy); border-radius: 6px; color: var(--navy); }
 
 .ch-key { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 13px; }
 .ch-key span { display: inline-flex; align-items: center; gap: 6px; }
@@ -176,8 +184,8 @@
   min-height: 60px; padding: 8px 12px; font: 400 18px var(--font-head); color: var(--navy); cursor: pointer;
   background: var(--white); border: 3px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy);
 }
-.option:not([disabled]):hover { background: var(--peach); }
-.option[disabled] { cursor: default; opacity: .7; }
+.option:not([aria-disabled='true']):hover { background: var(--peach); }
+.option[aria-disabled='true'] { opacity: .7; cursor: default; }
 .option.is-right { background: var(--green-soft); border-color: var(--green-shadow); opacity: 1; }
 .option.is-wrong { background: #fff0f0; border-color: var(--red); opacity: 1; }
 .start-btn {
@@ -186,18 +194,47 @@
   border: 4px solid var(--navy); box-shadow: 0 6px 0 var(--yellow-shadow);
 }
 .start-btn[disabled] { opacity: .6; cursor: default; }
+.start-btn--main { display: none; }   /* shown at <= 1094 px, where the sidebar drops below the answers */
+/* An option was tapped before START: pulse START so the learner sees where to begin. */
+.start-btn.is-nudge { animation: start-nudge .5s ease-in-out 2; }
+@keyframes start-nudge { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .start-btn.is-nudge { animation: none; } }
 
 /* ================= smaller screens ================= */
 @media (max-width: 1094px) {
-  .game-tabs { order: 4; width: 100%; flex-wrap: wrap; }
   .ch-grid, .ch-grid--left { grid-template-columns: 1fr; }
+  /* Choose play: START sits between the scenario and the court, so clock, court and answers stay together */
+  .start-btn--side { display: none; }
+  .start-btn--main { display: block; justify-self: stretch; width: auto; height: 52px; border-radius: 14px; border-width: 3px; font-size: 24px; box-shadow: 0 5px 0 var(--yellow-shadow); }
+  .start-btn--main.is-nudge { animation-name: start-nudge-wide; }
 }
+@keyframes start-nudge-wide { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .start-btn--main.is-nudge { animation: none; } }
 @media (max-width: 700px) {
   .challenge { padding: 16px; }
-  .game-tab { flex: 1; justify-content: center; padding: 0 6px; font-size: 13px; }
+  /* game tabs: label on its own line, then a 2 x 2 grid; every name stays on one line */
+  .game-tabs { display: grid; gap: 8px; }
+  .game-tab-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .game-tab { padding: 0 8px; font-size: 18px; gap: 6px; }
   .ch-main h1, .ch-side h1 { font-size: 26px; }
   .spot-ring { width: 40px; height: 40px; font-size: 16px; }
-  .spot-label { font-size: 9px; }
-  .player, .piece { width: 34px; height: 34px; min-width: 34px; font-size: 15px; }
+  /* two-word labels wrap so neighbours (e.g. the two low posts) don't run into each other */
+  .spot-label { font-size: 12px; padding: 0 5px; white-space: normal; max-width: 60px; text-align: center; line-height: 1.15; }
+  /* SVG labels: the court is ~3 px per SVG unit on a phone, so these units give 11-12 px text */
+  .court-svg .svg-band { font-size: 4px; }
+  .court-svg .svg-goal { font-size: 3.9px; }
+  .court-svg .svg-goal--top { transform: translate(27px, 3.3px); }      /* beside their goal, inside the top strip */
+  .court-svg .svg-goal--bottom { transform: translate(27px, -0.6px); }  /* beside your goal */
+  .court-svg .svg-lg { font-size: 4.2px; }
+  .court-svg .svg-wide { display: none; }
+  .court-svg .svg-narrow { display: inline; font-size: 4.2px; }
+  /* pieces and players scale with the court (about 300 px wide on a 390 px phone) so neighbours don't overlap;
+     cqw = % of the court width, so the text grows with the circle (12 px on a 390 px phone, up to 15 px) */
+  .court { container-type: inline-size; }
+  .piece { width: clamp(28px, 9%, 44px); height: auto; min-width: 0; aspect-ratio: 1; padding: 0; border-width: 2px; box-shadow: 0 2px 0 var(--navy); font-size: clamp(12px, 3.6cqw, 15px); }
+  .piece--empty { width: auto; aspect-ratio: auto; height: 24px; padding: 0 5px; font-size: 12px; }
+  .player { width: clamp(28px, 9.5%, 44px); height: auto; aspect-ratio: 1; font-size: 15px; border-width: 2px; box-shadow: 0 2px 0 var(--navy); }
+  .ball { width: 12px; height: 12px; right: -6px; top: -5px; border-width: 1.5px; }
+  .open-tag { top: -19px; padding: 0 4px; border-width: 1.5px; border-radius: 5px; font-size: 12px; line-height: 1.2; }
   .options { grid-template-columns: 1fr; }
 }

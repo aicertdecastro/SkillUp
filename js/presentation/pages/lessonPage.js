@@ -28,7 +28,18 @@ async function load(params) {
     right: `<span class="chip chip--points"><img src="assets/img/icon-coin.png" alt="">${esc(L.pointsChip)}</span>`,
   });
   render();
+  updateHint();
 }
+
+// "Scroll inside the box…" only when the cards don't all fit (re-checked on resize and once fonts load).
+function updateHint() {
+  const cards = $('#cards');
+  const hint = $('#kp-hint');
+  if (cards && hint) hint.hidden = cards.scrollHeight <= cards.clientHeight + 1;
+}
+let resizeTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(updateHint, 150); });
+document.fonts?.ready.then(updateHint);
 
 // ---------------------------------------------------------------- render
 
@@ -121,13 +132,6 @@ function render() {
         <p class="goal">Goal: ${esc(L.goal)}</p>
         ${practiceBanner(L.practiceNote)}
 
-        <div class="steps" role="tablist" aria-label="Lesson steps">
-          ${L.steps.map((s) => `
-            <button type="button" role="tab" class="step${s.current ? ' is-current' : ''}" data-step="${s.id}" aria-selected="${s.current}">
-              <span class="step-n">${s.n}</span>${esc(s.label)}
-            </button>`).join('')}
-        </div>
-
         <div class="learn-box">
           ${video()}
           <div class="kp-head">
@@ -135,7 +139,7 @@ function render() {
             <span>Tap each card when you’ve read it <b class="counter" id="counter">${lessons.cardsCounter(L.cards)}</b></span>
           </div>
           <ul class="kp-list" id="cards">${L.cards.map(card).join('')}</ul>
-          <p class="kp-hint">Scroll inside the box to see all ${L.cards.length} key points.</p>
+          <p class="kp-hint" id="kp-hint" hidden>Scroll inside the box to see all ${L.cards.length} key points.</p>
           <div class="lesson-foot">
             <a class="btn" href="${L.back}">Back</a>
             <button type="button" class="btn btn--blue" id="next" aria-disabled="${!allDone}">${esc(L.footer.label)}</button>
@@ -165,9 +169,6 @@ content.addEventListener('click', async (e) => {
 
   if (e.target.closest('#final-locked')) return toast('Finish all 5 lessons to unlock the Sport Final.');
   if (e.target.closest('[data-video-soon]')) return toast('The coach video is coming soon!');
-
-  const step = e.target.closest('[data-step]');
-  if (step && step.dataset.step !== 'learn') return toast('Coming soon! This part is still being built.');
 
   const next = e.target.closest('#next');
   if (next) return finish(next);

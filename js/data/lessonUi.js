@@ -2,6 +2,8 @@
 
 export const SPORT_IDS = ['basketball', 'volleyball', 'soccer'];
 
+// Lesson step tabs. Hidden on the lesson page until Try it, Quick check and Play are built
+// (only Learn exists); kept here so the tabs can come back.
 export const STEPS = [
   { id: 'learn', label: 'Learn' },
   { id: 'try',   label: 'Try it' },
@@ -10,8 +12,9 @@ export const STEPS = [
 ];
 
 // Must match the amounts in supabase/schema.sql (_award calls).
+export const LESSON_POINTS = 10;            // finish_lesson() in supabase/003_learn_quiz.sql
 export const WAYS_TO_EARN = [
-  ['Finish a lesson', '+10'],
+  ['Finish a lesson', `+${LESSON_POINTS}`],
   ['Correct quiz answer', '+5'],
   ['Pass a challenge level', '+20'],
 ];

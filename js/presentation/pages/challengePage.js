@@ -1,4 +1,5 @@
-// PRESENTATION LAYER · challenge page: game tabs, Level 1 / Level 2 tabs, and the game itself.
+// PRESENTATION LAYER · challenge page: game tabs ("Challenge:" row), Level 1 / Level 2 tabs, and the game itself.
+// The top bar only has the sport tabs, the same as the lesson page.
 import * as auth from '../../business/authService.js';
 import * as ch from '../../business/challengeService.js';
 import { uiIcons } from '../components/icons.js';
@@ -23,7 +24,6 @@ try {
   document.title = `SkillUp · ${C.level.heading}`;
   renderTopbar($('#topbar'), {
     sports: C.sports,
-    nav: C.ready ? gameTabs() : '',
     right: `<span class="chip chip--points"><img src="assets/img/icon-coin.png" alt="">${esc(C.pointsChip)}</span>`,
   });
   if (!C.ready) renderSoon();
@@ -35,12 +35,16 @@ try {
 
 // ---------------------------------------------------------------- render
 
+// The four games of this sport, in the page (above the Level tabs). Locked ones explain why on tap.
 function gameTabs() {
   return `
     <nav class="game-tabs" aria-label="Challenges">
-      ${C.games.map((g) => g.locked
-        ? `<button type="button" class="game-tab is-locked" data-locked="${esc(g.lockText)}">${uiIcons.lock()}${esc(g.name)}</button>`
-        : `<a class="game-tab${g.passed === 2 ? ' is-passed' : ''}" href="${g.href}"${g.current ? ' aria-current="page"' : ''}>${esc(g.name)}</a>`).join('')}
+      <span class="game-tabs-label" aria-hidden="true">Challenge:</span>
+      <div class="game-tab-list">
+        ${C.games.map((g) => g.locked
+          ? `<button type="button" class="game-tab is-locked" data-locked="${esc(g.lockText)}">${uiIcons.lock()}${esc(g.name)}</button>`
+          : `<a class="game-tab${g.passed === 2 ? ' is-passed' : ''}" href="${g.href}"${g.current ? ' aria-current="page"' : ''}>${esc(g.name)}</a>`).join('')}
+      </div>
     </nav>`;
 }
 
@@ -56,6 +60,7 @@ function levelTabs() {
 function render() {
   content.innerHTML = `
     <div class="challenge sport--${C.sportId}">
+      ${gameTabs()}
       ${levelTabs()}
       ${practiceBanner(C.level.practiceNote)}
       <div id="game"></div>
@@ -67,6 +72,7 @@ function renderLocked() {
   const toLesson = !/level 1/i.test(C.level.lockText);
   content.innerHTML = `
     <div class="challenge sport--${C.sportId}">
+      ${gameTabs()}
       ${levelTabs()}
       <div class="locked">
         <span class="locked-icon">${uiIcons.lock()}</span>

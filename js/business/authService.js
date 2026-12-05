@@ -74,7 +74,7 @@ export async function signUp({ displayName, username, email, password }) {
 }
 
 export async function logOut() {
-  await authRepo.logOut();
+  try { await authRepo.logOut(); } finally { authRepo.clearRecovery(); }
 }
 
 // ---------------------------------------------------------------- forgot password
@@ -99,6 +99,7 @@ export async function requestPasswordReset(email, siteUrl) {
 
 export async function setNewPassword(password) {
   await authRepo.updatePassword(password);
+  authRepo.clearRecovery();                 // the link is used up: no second change from this tab
 }
 
 // The email link only works once and expires. Supabase then opens reset.html with
@@ -113,8 +114,11 @@ export function readResetLinkError(hash = '', search = '') {
     : 'This reset link doesn’t work any more. Ask for a new one.';
 }
 
-// True when the page was opened from a valid reset email (Supabase has made a session from the link).
-export const canResetPassword = isLoggedIn;
+// True only when the page was opened from a valid reset email: a session AND the recovery flag.
+// Being logged in normally is not enough (someone at a learner's computer could take over the account).
+export async function canResetPassword() {
+  return (await isLoggedIn()) && (await authRepo.isRecoverySession());
+}
 
 // Page guards
 export async function isLoggedIn() {

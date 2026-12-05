@@ -35,7 +35,7 @@ function renderStats() {
     <span class="chip" title="Points"><img src="assets/img/icon-coin.png" alt="">${esc(data.points)}</span>
     <span class="chip" title="Day streak"><img src="assets/img/icon-flame.png" alt="">${esc(data.streak)}</span>
     <a class="chip" href="profile.html" title="Badges"><img src="assets/img/icon-trophy.png" alt="">${esc(data.badges)}</a>
-    ${data.continue ? `<a class="chip chip--continue" href="${data.continue.href}">${icons.triangle()}<span>Continue: ${esc(data.continue.short)}</span></a>` : ''}
+    ${data.continue ? `<a class="chip chip--continue" href="${data.continue.href}" aria-label="${esc(data.continue.label)}" title="${esc(data.continue.label)}">${icons.triangle()}<span><small>Continue</small>${esc(data.continue.short)}</span></a>` : ''}
     <a class="avatar" href="profile.html" title="My profile">${esc(data.initials)}</a>`;
 }
 
@@ -59,6 +59,10 @@ function render() {
   const mid = sportById(CYCLE[current]);
   const right = sportById(CYCLE[(current + 1) % n]);
 
+  // Top menu follows the sport in the middle.
+  $('#nav-lessons').href = mid.playHref ?? mid.reviewHref;
+  $('#nav-challenges').href = mid.challengesHref;
+
   content.innerHTML = `
     <section class="pick">
       <div class="pick-head">
@@ -73,7 +77,11 @@ function render() {
         </div>
       </div>
       <div class="sport-cards">${card(left, false)}${card(mid, true)}${card(right, false)}</div>
-      <div class="dots" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
+      <div class="dots">
+        ${CYCLE.map((id, i) => `
+          <button type="button" class="${i === current ? 'on' : ''}" data-dot="${i}"
+                  aria-label="Show ${esc(sportById(id).name)}" aria-current="${i === current}"></button>`).join('')}
+      </div>
     </section>
 
     <section class="about">
@@ -100,8 +108,10 @@ function render() {
 
 content.addEventListener('click', (e) => {
   const step = e.target.closest('[data-step]');
+  const dot = e.target.closest('[data-dot]');
   const picked = e.target.closest('.sport-card');
   if (step) current = (current + Number(step.dataset.step) + CYCLE.length) % CYCLE.length;
+  else if (dot) current = Number(dot.dataset.dot);
   else if (picked) current = CYCLE.indexOf(picked.dataset.sport);
   else return;
   render();
