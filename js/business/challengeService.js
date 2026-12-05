@@ -1,5 +1,3 @@
-// BUSINESS LAYER · challenge games (Positions, Rules, Timing, Choose play) and their results.
-// The server decides right/wrong, points and badges; this file only shapes words and links.
 import * as repo from '../data/challengeRepository.js';
 import { SPORT_IDS, TIERS, PRACTICE_BADGE_TEXT, PRACTICE_RESULT } from '../data/lessonUi.js';
 import { CHALLENGES_READY, GAME_ORDER, GAME_NAME, LEVEL_NAME, HOW_TO_PLAY, RULE_REMINDERS, RESULT_STAT } from '../data/challengeUi.js';
@@ -8,8 +6,6 @@ import { nextTierHint, badgeSaved, NOT_SAVED_LINE } from './quizService.js';
 
 export const isChallengeReady = (sportId) => CHALLENGES_READY.includes(sportId);
 
-// The one place challenge links are built (lesson footer, dashboard, results).
-// No type / level → the server opens the next challenge to play.
 export function challengeHref(sportId, type, level) {
   const p = new URLSearchParams({ sport: sportId });
   if (type) p.set('game', type);
@@ -19,7 +15,6 @@ export function challengeHref(sportId, type, level) {
 
 export const resultHref = (attemptId) => `result.html?level=${attemptId}`;
 
-// ?sport=basketball&game=timing&level=2 → { sportId, type, level }; unknown values become null.
 export function readChallengeParams(search) {
   const p = new URLSearchParams(search);
   const sportId = SPORT_IDS.includes(p.get('sport')) ? p.get('sport') : 'basketball';
@@ -35,7 +30,6 @@ export function readResultParam(search) {
 
 const fill = (text, s) => text.replace(/\{(\w+)\}/g, (_, k) => ({ tries: s.tries, need: s.hits_to_pass, seconds: s.seconds, button: s.button })[k] ?? '');
 
-// "Finish Lesson 2 first" → friendlier text for the locked screen / toast.
 function lockText(lock, lessonNo, lessonTitle) {
   if (!lock) return null;
   if (/^finish lesson/i.test(lock)) return `Finish Lesson ${lessonNo}: ${lessonTitle} to unlock this challenge.`;
@@ -90,7 +84,7 @@ function shape(d) {
       content: c.content,
       points: c.points,
       passed: c.passed,
-      practiceNote: c.passed ? PRACTICE_BADGE_TEXT : null,              // level already passed: replay pays nothing
+      practiceNote: c.passed ? PRACTICE_BADGE_TEXT : null,
       locked: !!c.lock,
       lockText: lockText(c.lock, c.lesson_no, c.lesson_title),
       lessonHref: lessonHref(sport.id, c.lesson_no),
@@ -112,16 +106,12 @@ export async function loadChallenge({ sportId, type, level }) {
   return shape(await repo.getChallenge(sportId, type, level));
 }
 
-// ---------------------------------------------------------------- playing
-
 export const startTry = (levelId, restart = false) => repo.startChallenge(levelId, restart);
 
-// "Level 1 passed! +20 pts" (or without points on a replay)
 export function passText(levelNo, pointsAwarded) {
   return pointsAwarded > 0 ? `Level ${levelNo} passed! +${pointsAwarded} pts` : `Level ${levelNo} passed!`;
 }
 
-// One pick. Returns the server's answer plus the words to show.
 export async function pick(attemptId, choice) {
   const r = await repo.move(attemptId, choice);
   return { ...r, resultHref: r.finished ? resultHref(r.attempt_id) : null };
@@ -132,20 +122,16 @@ export async function finishTiming(attemptId, hits, tries) {
   return { ...r, resultHref: resultHref(r.attempt_id) };
 }
 
-// Timing bar: the green zone sits in the middle of the bar.
 export function timingZone(settings) {
   const half = Number(settings.zone_pct) / 200;
   return { start: 0.5 - half, end: 0.5 + half };
 }
 
-// Where the marker was (0..1) when SHOOT! was pressed. null = never pressed (too late).
 export function gradeShot(pos, zone) {
   if (pos == null || pos > zone.end) return 'late';
   if (pos < zone.start) return 'early';
   return 'hit';
 }
-
-// ---------------------------------------------------------------- results
 
 const TIER_LABEL = Object.fromEntries(TIERS.map((t) => [t.id, t.label]));
 const tierRank = (id) => TIERS.findIndex((t) => t.id === id);
@@ -189,7 +175,6 @@ export async function getChallengeResult(attemptId) {
   else if (r.practice) lines.push(PRACTICE_RESULT);
   else if (pts > 0) lines.push(`+${pts} pts for passing this level!`);
   else lines.push('No new points this time. You already earned them on an earlier try.');
-  // Replays count for the badge too (012): only the points stay at zero.
   if (r.passed && saved) lines.push(`You earned the ${r.badge_name} badge.`);
   if (r.passed && r.tier && !saved) lines.push(NOT_SAVED_LINE);
   if (r.passed && !r.tier && !r.best_tier) lines.push(`Score ${TIERS[0].min}% or more to earn the ${r.badge_name} badge.`);

@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · short sound effects made with Web Audio (no audio files).
-// The ON/OFF choice is a per-device comfort setting, so it lives in localStorage.
 const KEY = 'skillup.sound';
 let ctx;
 
@@ -8,7 +6,7 @@ export function isSoundOn() {
 }
 
 export function setSoundOn(on) {
-  try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode: just don't remember */ }
+  try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { }
 }
 
 function play(notes) {
@@ -29,7 +27,7 @@ function play(notes) {
       osc.stop(t + len);
       t += len * 0.8;
     }
-  } catch { /* no audio support: stay silent */ }
+  } catch { }
 }
 
 export const playCorrect = () => play([[660, 0.12], [880, 0.2]]);

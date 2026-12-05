@@ -1,10 +1,8 @@
-// PRESENTATION LAYER · login page
 import * as auth from '../../business/authService.js';
 import { $, showFieldErrors, showFormAlert, setBusy, decorateAuthPage } from '../components/ui.js';
 
 decorateAuthPage();
 
-// Already logged in? Skip straight to the dashboard.
 if (await auth.isLoggedIn()) location.replace('dashboard.html');
 
 const form = $('#login-form');

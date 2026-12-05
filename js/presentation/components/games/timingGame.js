@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · Timing bar: press SHOOT! (or Space) while the marker is in the green zone.
-// The browser times the presses; the server checks the totals (5 tries, hits 0-5) and pays.
 import * as ch from '../../../business/challengeService.js';
 import * as auth from '../../../business/authService.js';
 import { artFor } from '../sportArt.js';
@@ -7,9 +5,9 @@ import { esc, toast } from '../ui.js';
 import { howToBox, statusBar, showStatus, hideStatus } from './common.js';
 import { playCorrect, playWrong, playCelebrate } from '../sound.js';
 
-const PAUSE_MS = 1400;                    // between tries: ball flight + time to read the tip
-const FLIGHT_MS = 950;                    // ball flight after each shot
-const FOLLOW = 0.15;                      // share of the flight the arm keeps rising (follow-through)
+const PAUSE_MS = 1400;
+const FLIGHT_MS = 950;
+const FOLLOW = 0.15;
 
 export function mount(root, C) {
   const L = C.level;
@@ -18,12 +16,12 @@ export function mount(root, C) {
   const zone = ch.timingZone(s);
   const sweepMs = Number(s.sweep_s) * 1000;
   const tips = c.tips ?? {};
-  const art = artFor(C.sportId).timing;   // the player figure and the ball's flight for this sport
+  const art = artFor(C.sportId).timing;
 
   let attemptId = L.attempt?.id ?? null;
   let tries = 0;
   let hits = 0;
-  let marks = [];                          // 'hit' | 'early' | 'late' per try
+  let marks = [];
   let running = false;
   let startedAt = 0;
   let frame = 0;
@@ -80,7 +78,6 @@ export function mount(root, C) {
     $('#shooter').innerHTML = art.figure(Math.min(p, 1));
   }
 
-  // Ball leaves the hand at the release lift and flies the path for this grade.
   function playShot(grade, p) {
     const r = Math.min(p ?? 1, 1);
     const from = art.handPos(r);
@@ -102,7 +99,7 @@ export function mount(root, C) {
     if (!running) return;
     const p = (performance.now() - startedAt) / sweepMs;
     place(p);
-    if (p >= 1) return endTry(null);              // never pressed: too late
+    if (p >= 1) return endTry(null);
     frame = requestAnimationFrame(tick);
   }
 
@@ -114,7 +111,6 @@ export function mount(root, C) {
     if (running || finished || busy) return;
     try { await ensureAttempt(); } catch (err) { toast(auth.friendlyError(err)); return; }
     cancelAnimationFrame(frame);
-    // #tip stays: the coach's tip is read while the next try starts; the next grade replaces it.
     $('#flash').hidden = true;
     place(0);
     running = true;
@@ -145,8 +141,6 @@ export function mount(root, C) {
     endTry((performance.now() - startedAt) / sweepMs);
   }
 
-  // Sends the totals. If that fails (e.g. no internet) the learner can press Save again:
-  // the same hits/tries are sent once more (finished stays true, so no new shots meanwhile).
   async function finish() {
     if (busy) return;
     finished = true;
@@ -162,7 +156,6 @@ export function mount(root, C) {
       }
     } catch (err) {
       if (/try is finished/i.test(err?.message ?? '')) {
-        // the server already closed this try (e.g. the first save arrived): just offer a new game
         showStatus(status, { tone: 'fail', text: auth.friendlyError(err), retry: true });
       } else {
         showStatus(status, { tone: 'fail', text: 'We couldn’t save your score. Check your internet and press Save again.', saveRetry: true, retry: true });
@@ -180,7 +173,7 @@ export function mount(root, C) {
       cancelAnimationFrame(frame);
       tries = 0; hits = 0; marks = []; finished = false;
       hideStatus(status);
-      $('#tip').textContent = '';                   // brand-new game: clear the last tip
+      $('#tip').textContent = '';
       $('#tip').className = 'tip';
       $('#flash').hidden = true;
       shootBtn.disabled = false;
@@ -199,14 +192,12 @@ export function mount(root, C) {
     if (e.target.closest('[data-save-retry]')) return finish();
     if (e.target.closest('[data-retry]')) return again();
   });
-  // Space shoots only when nothing else has focus (or SHOOT itself has it). On any other
-  // button, link or field, Space keeps its normal job (e.g. pressing "Try again").
   const onKey = (e) => {
     if (e.code !== 'Space') return;
     const t = e.target;
     if (t !== shootBtn && t !== document.body && t !== document.documentElement) return;
-    e.preventDefault();                             // no page scroll, no second click from the button
-    if (e.repeat) return;                           // holding Space = one shot
+    e.preventDefault();
+    if (e.repeat) return;
     if (!shootBtn.disabled) shoot();
   };
   document.addEventListener('keydown', onKey);

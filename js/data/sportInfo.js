@@ -1,6 +1,3 @@
-// DATA LAYER · static content that is the same for every learner (no database needed).
-
-// Rough reading + practice time for lessons 1–5 of every sport ("5 short lessons · about 40 minutes").
 export const LESSON_MINUTES = [8, 8, 8, 6, 10];
 
 export const SPORT_INFO = {

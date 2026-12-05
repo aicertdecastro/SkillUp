@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · dashboard ("Pick your sport!")
 import * as auth from '../../business/authService.js';
 import * as home from '../../business/homeService.js';
 import { icons } from '../components/icons.js';
@@ -8,13 +7,11 @@ import { requireLogin } from '../components/guard.js';
 await requireLogin();
 wireComingSoon();
 
-// Carousel order: the chosen sport sits in the middle with its neighbours on each side
-// (basketball → volleyball on the left, soccer on the right, as in the Figma screen).
 const CYCLE = ['basketball', 'soccer', 'volleyball'];
 
 const content = $('#content');
 let data;
-let current = 0;               // index in CYCLE of the sport in the middle
+let current = 0;
 
 try {
   data = await home.getDashboard();
@@ -59,7 +56,6 @@ function render() {
   const mid = sportById(CYCLE[current]);
   const right = sportById(CYCLE[(current + 1) % n]);
 
-  // Top menu follows the sport in the middle.
   $('#nav-lessons').href = mid.playHref ?? mid.reviewHref;
   $('#nav-challenges').href = mid.challengesHref;
 

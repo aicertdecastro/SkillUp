@@ -1,13 +1,10 @@
-/* SkillUp · shared styles. Every value below is measured from the Figma export (1440 px frames). */
-/* Fonts (Lilita One + Nunito) are loaded by a <link> in each page's <head>. */
 :root {
-  /* colors sampled from the design */
   --navy: #1b2a4a;
   --orange: #ff7a1a;
   --orange-light: #ff8b39;
   --orange-shadow: #b8460a;
-  --orange-deep: #c2510a;   /* shadows and borders */
-  --orange-text: #a8430a;   /* small orange TEXT: 5.65:1 on cream, 6.05:1 on white (WCAG AA) */
+  --orange-deep: #c2510a;
+  --orange-text: #a8430a;
   --blue: #1f64d6;
   --blue-shadow: #143f8a;
   --cream: #fff6e9;
@@ -43,7 +40,6 @@ img { display: block; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- buttons (3px navy outline + solid bottom shadow) ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 52px; padding: 0 24px;
@@ -62,7 +58,6 @@ img { display: block; }
 .btn:active.btn--orange, .btn:active.btn--green, .btn:active.btn--blue, .btn:active.btn--yellow { box-shadow: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
-/* ---------- form fields ---------- */
 .field { display: grid; gap: 6px; margin-bottom: 16px; text-align: left; }
 .field label { font-size: 13px; line-height: 19px; font-weight: 800; letter-spacing: 1px; }
 .field input {
@@ -82,7 +77,6 @@ img { display: block; }
   padding: 10px 14px; margin-bottom: 14px; font-size: 14px; font-weight: 800; text-align: left;
 }
 
-/* ---------- app frame (dashboard + profile) ---------- */
 .app { padding: 28px 28px 41px; }
 .panel {
   max-width: 1384px; margin: 0 auto; background: var(--cream);
@@ -102,7 +96,6 @@ img { display: block; }
   font-family: var(--font-head); line-height: 1; text-decoration: none;
 }
 
-/* ---------- loading, errors, toast ---------- */
 .loading { display: grid; place-items: center; padding: 90px 20px; font-family: var(--font-head); font-size: 24px; }
 .loading::before {
   content: ''; width: 48px; height: 48px; margin-bottom: 14px; border-radius: 50%;

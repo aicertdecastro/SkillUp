@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · reset password: opened from the email link. Supabase reads the
-// one-time token from the URL and logs the learner in, so we can save the new password.
 import * as auth from '../../business/authService.js';
 import { $, showFieldErrors, showFormAlert, setBusy, toast, decorateAuthPage } from '../components/ui.js';
 
@@ -27,7 +25,7 @@ if (linkError) showProblem(linkError);
 else if (!ready) showProblem('Open this page from the reset link in your email. If the link is old, ask for a new one.');
 else {
   fields.hidden = false;
-  history.replaceState(null, '', 'reset.html');   // hide the token from the address bar
+  history.replaceState(null, '', 'reset.html');
   form.elements.password.focus();
 }
 

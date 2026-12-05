@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · Choose your play: press START, then pick the best play before time runs out.
-// The server starts its clock on START and checks both the answer and the time.
 import * as ch from '../../../business/challengeService.js';
 import * as auth from '../../../business/authService.js';
 import { artFor } from '../sportArt.js';
@@ -15,7 +13,7 @@ export function mount(root, C) {
   let attemptId = null;
   let left = seconds;
   let timer = 0;
-  let state = 'idle';                     // idle → running → done
+  let state = 'idle';
   let busy = false;
 
   root.innerHTML = `
@@ -53,23 +51,18 @@ export function mount(root, C) {
   const $ = (q) => root.querySelector(q);
   const status = $('#status');
   const options = () => root.querySelectorAll('[data-choice]');
-  // START is in the sidebar on desktop and in the main card (above the court) at <= 1094 px;
-  // CSS shows one of the two, and both always share the same state.
   const startBtns = root.querySelectorAll('[data-start]');
   const setStartDisabled = (on) => startBtns.forEach((b) => { b.disabled = on; });
 
-  // aria-disabled, not disabled: an idle tap still reaches the click handler and gets a hint.
   function setOptions(on) { options().forEach((b) => b.setAttribute('aria-disabled', String(!on))); }
   function nudgeStart() {
     toast('Press START first!');
     startBtns.forEach((btn) => {
       btn.classList.remove('is-nudge');
-      void btn.offsetWidth;                // restart the pulse on every tap
+      void btn.offsetWidth;
       btn.classList.add('is-nudge');
     });
   }
-  // One column (<= 1094 px): bring the clock, court and answers on screen together;
-  // if they don't all fit, at least the court and the answers. Smallest scroll that does it.
   function revealPlay() {
     if (!matchMedia('(max-width: 1094px)').matches) return;
     const head = $('.play-head').getBoundingClientRect();
@@ -77,8 +70,8 @@ export function mount(root, C) {
     const opts = $('#options').getBoundingClientRect();
     const room = innerHeight - 24;
     const top = opts.bottom - head.top <= room ? head.top : court.top;
-    let dy = Math.max(0, opts.bottom - (innerHeight - 12));   // answers' bottom edge on screen…
-    if (top - dy < 12) dy = top - 12;                         // …without pushing the top part off
+    let dy = Math.max(0, opts.bottom - (innerHeight - 12));
+    if (top - dy < 12) dy = top - 12;
     if (Math.abs(dy) < 2) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
@@ -90,7 +83,7 @@ export function mount(root, C) {
     revealPlay();
     busy = true;
     try {
-      attemptId = (await ch.startTry(L.id, true)).attempt_id;   // the server's clock starts now
+      attemptId = (await ch.startTry(L.id, true)).attempt_id;
       state = 'running';
       left = seconds;
       hideStatus(status);
@@ -143,8 +136,8 @@ export function mount(root, C) {
     if (e.target.closest('[data-start], [data-retry]')) return start();
     const o = e.target.closest('[data-choice]');
     if (!o) return;
-    if (state !== 'running') return nudgeStart();     // idle: before START or after an answer
-    choose(Number(o.dataset.choice));                  // choose() also checks state === 'running'
+    if (state !== 'running') return nudgeStart();
+    choose(Number(o.dataset.choice));
   });
   startBtns.forEach((b) => b.addEventListener('animationend', () => b.classList.remove('is-nudge')));
 

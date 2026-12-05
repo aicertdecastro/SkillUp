@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · challenge page: game tabs ("Challenge:" row), Level 1 / Level 2 tabs, and the game itself.
-// The top bar only has the sport tabs, the same as the lesson page.
 import * as auth from '../../business/authService.js';
 import * as ch from '../../business/challengeService.js';
 import { uiIcons } from '../components/icons.js';
@@ -33,9 +31,6 @@ try {
   content.innerHTML = `<p class="load-error">${esc(auth.friendlyError(err))}</p>`;
 }
 
-// ---------------------------------------------------------------- render
-
-// The four games of this sport, in the page (above the Level tabs). Locked ones explain why on tap.
 function gameTabs() {
   return `
     <nav class="game-tabs" aria-label="Challenges">
@@ -100,7 +95,6 @@ function renderSoon() {
     </div>`;
 }
 
-// Locked tabs explain why instead of opening.
 document.addEventListener('click', (e) => {
   const locked = e.target.closest('[data-locked]');
   if (locked) toast(locked.dataset.locked);

@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · forgot password: ask for the email, Supabase sends a reset link.
 import * as auth from '../../business/authService.js';
 import { $, showFieldErrors, showFormAlert, setBusy, decorateAuthPage } from '../components/ui.js';
 
@@ -21,7 +20,6 @@ form.addEventListener('submit', async (e) => {
   setBusy(button, true, 'SENDING…');
   try {
     await auth.requestPasswordReset(email, location.origin);
-    // Same words for every email, so this page never shows who has an account.
     sent.textContent = 'If an account uses that email, we sent a reset link. Check your inbox (and spam). The link works once and expires after 1 hour.';
     sent.hidden = false;
     setBusy(button, false);

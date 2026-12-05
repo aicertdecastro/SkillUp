@@ -1,7 +1,3 @@
-// DATA LAYER · fixed wording for the challenge screens (same for every learner).
-// Sport-specific text (spots, players, scenarios, tips) lives in challenge_levels.content.
-
-// Sports whose challenges are built. The others show "Coming soon".
 export const CHALLENGES_READY = ['basketball', 'volleyball', 'soccer'];
 
 export const GAME_ORDER = ['positions', 'rules', 'timing', 'play'];
@@ -15,7 +11,6 @@ export const GAME_NAME = {
 
 export const LEVEL_NAME = { 1: 'Easy', 2: 'Normal' };
 
-// "How to play" boxes. {tries} {need} {seconds} come from the level settings, {button} from its content.
 export const HOW_TO_PLAY = {
   rules: [
     'Look at the paused picture.',
@@ -34,7 +29,6 @@ export const HOW_TO_PLAY = {
   ],
 };
 
-// "Remember the rules" box on the Rules game (from Lesson 3).
 export const RULE_REMINDERS = {
   basketball: [
     ['Traveling:', 'more than 2 steps without dribbling.'],
@@ -56,7 +50,6 @@ export const RULE_REMINDERS = {
   ],
 };
 
-// Third tile on the results screen.
 export const RESULT_STAT = {
   positions: 'Misses',
   rules: 'Tries',

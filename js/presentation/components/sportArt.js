@@ -1,7 +1,3 @@
-// PRESENTATION LAYER · picks the drawings for each sport's challenge games.
-// Every sport gives the same four pieces, so the games stay sport-neutral:
-//   positions(content) / rules(content) / play(content) -> SVG markup under the buttons
-//   timing: { figure(lift, ball), handPos(lift), ballAt(grade, from, t) }
 import * as bb from './courtArt.js';
 import * as vb from './volleyArt.js';
 import * as sc from './soccerArt.js';

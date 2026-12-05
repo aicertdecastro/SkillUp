@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · Rules game: click the player who broke the rule in a paused picture.
 import * as ch from '../../../business/challengeService.js';
 import * as auth from '../../../business/authService.js';
 import { artFor } from '../sportArt.js';
@@ -15,7 +14,7 @@ export function mount(root, C) {
   let done = null;
   let busy = false;
 
-  const picks = c.view === 'line';                // IN / OUT buttons under the picture instead of players on it
+  const picks = c.view === 'line';
   const teams = c.players.some((p) => p.team);
   const teamName = { blue: 'Blue team', white: 'White team', gk: 'Goalkeeper', ...(c.teams ?? {}) };
   const keeper = c.players.some((p) => p.team === 'gk');

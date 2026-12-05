@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · Sport Final quiz (one question at a time, checked by the server)
 import * as auth from '../../business/authService.js';
 import * as quiz from '../../business/quizService.js';
 import { lessonHref, finalHref } from '../../business/lessonService.js';
@@ -14,13 +13,13 @@ const content = $('#content');
 const sportId = quiz.readSportParam(location.search);
 if (!sportId) {
   location.replace('dashboard.html');
-  await new Promise(() => {});   // stop here while the browser leaves
+  await new Promise(() => {});
 }
 
-let Q;              // the quiz (see quizService.shapeQuiz)
-let i = 0;          // question on screen
+let Q;
+let i = 0;
 let busy = false;
-let lastPoints = null;  // points from the answer just given (null after a refresh)
+let lastPoints = null;
 
 drawTopbar();
 
@@ -40,8 +39,6 @@ function drawTopbar() {
     right: `<button type="button" class="icon-btn" id="sound" aria-pressed="${on}" aria-label="Sound effects ${on ? 'on' : 'off'}">${uiIcons.sound(on)}</button>`,
   });
 }
-
-// ---------------------------------------------------------------- render
 
 function segmentClass(q, j) {
   if (q.answer) return q.answer.correct ? 'right' : 'wrong';
@@ -131,8 +128,6 @@ function renderLocked(message) {
     </div>`;
 }
 
-// ---------------------------------------------------------------- events
-
 content.addEventListener('click', async (e) => {
   const a = e.target.closest('[data-answer]');
   if (a) return choose(Number(a.dataset.answer));
@@ -161,7 +156,6 @@ async function choose(index) {
     $('#next')?.focus();
   } catch (err) {
     toast(auth.friendlyError(err));
-    // the server is the source of truth: reload the attempt (e.g. answered in another tab)
     Q = await quiz.startQuiz(sportId).catch(() => Q);
     render();
   } finally {

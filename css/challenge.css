@@ -1,11 +1,5 @@
-/* SkillUp · challenge games (Positions, Rules, Timing, Choose play).
-   Same look as the lesson page: navy 3px outlines, solid bottom shadows, sport accent colour. */
-
-/* ================= page ================= */
 .challenge { padding: 18px 26px 30px; }
 
-/* game tabs ("Challenge:" row above the Level tabs). Bigger, headline font, current one in the sport
-   colour, so they don't look like the small sport tabs in the top bar. */
 .game-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 14px; }
 .game-tabs-label { font-size: 14px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--slate); }
 .game-tab-list { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -52,18 +46,15 @@
 .ch-counts div { flex: 1; padding: 6px 10px; border: 3px solid var(--navy); border-radius: 12px; display: grid; }
 .ch-counts small { font-size: 13px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
 .ch-counts b { font-family: var(--font-head); font-weight: 400; font-size: 26px; line-height: 1.1; }
-/* buttons side by side; when both don't fit on one line, each wraps to full width */
 .ch-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .ch-actions .btn { flex: 1 1 auto; height: 46px; font-size: 16px; padding: 0 12px; white-space: nowrap; }
 .ch-actions .btn[aria-disabled='true'] { opacity: .55; }
 
-/* ================= pictures ================= */
 .court { position: relative; width: 100%; border: 3px solid var(--navy); border-radius: 16px; overflow: hidden; --court: #f59a4a; }
 .court--half { aspect-ratio: 100 / 80; }
 .court--side { aspect-ratio: 100 / 60; }
 .court-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .court-svg--over { pointer-events: none; }
-/* SVG labels with a phone-only version (see soccerArt.js / volleyArt.js) */
 .court-svg .svg-narrow { display: none; }
 
 .spot, .player, .piece { position: absolute; transform: translate(-50%, -50%); }
@@ -122,7 +113,6 @@
 .dot--opp { background: var(--red); }
 .dot--gk { background: #c6f04a; }
 
-/* IN / OUT buttons under a picture (Rules: is the ball in or out?) */
 .pick-row { display: flex; justify-content: center; gap: 14px; }
 .pick {
   min-width: 130px; height: 54px; padding: 0 18px; font: 400 24px var(--font-head); color: var(--navy); cursor: pointer;
@@ -133,15 +123,12 @@
 .pick.is-wrong { opacity: .45; box-shadow: none; }
 .pick.is-right { background: var(--green-soft); border-color: var(--green-shadow); outline: 4px solid var(--green); outline-offset: 2px; }
 
-/* volleyball pictures: warmer court colour, white ball */
 .sport--volleyball .court, .sport--volleyball .timing-stage { --court: #f2a93b; }
 .sport--volleyball .ball { background: var(--white); }
 
-/* soccer pictures: grass under the kicker, white ball */
 .sport--soccer .court, .sport--soccer .timing-stage { --court: #3fae5e; }
 .sport--soccer .ball { background: var(--white); }
 
-/* ================= status bar ================= */
 .ch-status {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 14px; border: 3px solid var(--navy); border-radius: 14px; font-size: 14px; font-weight: 700;
@@ -154,7 +141,6 @@
 .ch-status-actions { display: flex; gap: 10px; }
 .ch-status .btn { height: 42px; font-size: 16px; padding: 0 16px; }
 
-/* ================= timing bar ================= */
 .timing-stage { position: relative; border: 3px solid var(--navy); border-radius: 16px; background: var(--sky); overflow: hidden; }
 .timing-figure svg { display: block; width: 100%; max-height: 260px; }
 .hit-flash { position: absolute; right: 16%; top: 10%; font: 400 34px var(--font-head); color: var(--yellow); -webkit-text-stroke: 2px var(--navy); paint-order: stroke fill; animation: pop .4s ease-out; }
@@ -175,7 +161,6 @@
 .tip--hit { color: var(--green-shadow); }
 .tip--early, .tip--late { color: var(--red); }
 
-/* ================= choose your play ================= */
 .play-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .clock { min-width: 70px; height: 44px; display: grid; place-items: center; font: 400 22px var(--font-head); background: var(--yellow); border: 3px solid var(--navy); border-radius: 12px; box-shadow: 0 3px 0 var(--navy); }
 .clock.is-low { background: var(--red); color: var(--white); }
@@ -194,16 +179,13 @@
   border: 4px solid var(--navy); box-shadow: 0 6px 0 var(--yellow-shadow);
 }
 .start-btn[disabled] { opacity: .6; cursor: default; }
-.start-btn--main { display: none; }   /* shown at <= 1094 px, where the sidebar drops below the answers */
-/* An option was tapped before START: pulse START so the learner sees where to begin. */
+.start-btn--main { display: none; }
 .start-btn.is-nudge { animation: start-nudge .5s ease-in-out 2; }
 @keyframes start-nudge { 50% { transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .start-btn.is-nudge { animation: none; } }
 
-/* ================= smaller screens ================= */
 @media (max-width: 1094px) {
   .ch-grid, .ch-grid--left { grid-template-columns: 1fr; }
-  /* Choose play: START sits between the scenario and the court, so clock, court and answers stay together */
   .start-btn--side { display: none; }
   .start-btn--main { display: block; justify-self: stretch; width: auto; height: 52px; border-radius: 14px; border-width: 3px; font-size: 24px; box-shadow: 0 5px 0 var(--yellow-shadow); }
   .start-btn--main.is-nudge { animation-name: start-nudge-wide; }
@@ -212,24 +194,19 @@
 @media (prefers-reduced-motion: reduce) { .start-btn--main.is-nudge { animation: none; } }
 @media (max-width: 700px) {
   .challenge { padding: 16px; }
-  /* game tabs: label on its own line, then a 2 x 2 grid; every name stays on one line */
   .game-tabs { display: grid; gap: 8px; }
   .game-tab-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .game-tab { padding: 0 8px; font-size: 18px; gap: 6px; }
   .ch-main h1, .ch-side h1 { font-size: 26px; }
   .spot-ring { width: 40px; height: 40px; font-size: 16px; }
-  /* two-word labels wrap so neighbours (e.g. the two low posts) don't run into each other */
   .spot-label { font-size: 12px; padding: 0 5px; white-space: normal; max-width: 60px; text-align: center; line-height: 1.15; }
-  /* SVG labels: the court is ~3 px per SVG unit on a phone, so these units give 11-12 px text */
   .court-svg .svg-band { font-size: 4px; }
   .court-svg .svg-goal { font-size: 3.9px; }
-  .court-svg .svg-goal--top { transform: translate(27px, 3.3px); }      /* beside their goal, inside the top strip */
-  .court-svg .svg-goal--bottom { transform: translate(27px, -0.6px); }  /* beside your goal */
+  .court-svg .svg-goal--top { transform: translate(27px, 3.3px); }
+  .court-svg .svg-goal--bottom { transform: translate(27px, -0.6px); }
   .court-svg .svg-lg { font-size: 4.2px; }
   .court-svg .svg-wide { display: none; }
   .court-svg .svg-narrow { display: inline; font-size: 4.2px; }
-  /* pieces and players scale with the court (about 300 px wide on a 390 px phone) so neighbours don't overlap;
-     cqw = % of the court width, so the text grows with the circle (12 px on a 390 px phone, up to 15 px) */
   .court { container-type: inline-size; }
   .piece { width: clamp(28px, 9%, 44px); height: auto; min-width: 0; aspect-ratio: 1; padding: 0; border-width: 2px; box-shadow: 0 2px 0 var(--navy); font-size: clamp(12px, 3.6cqw, 15px); }
   .piece--empty { width: auto; aspect-ratio: auto; height: 24px; padding: 0 5px; font-size: 12px; }

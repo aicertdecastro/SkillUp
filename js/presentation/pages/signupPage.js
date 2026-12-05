@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · sign-up page
 import * as auth from '../../business/authService.js';
 import { $, showFieldErrors, showFormAlert, setBusy, decorateAuthPage } from '../components/ui.js';
 
@@ -9,7 +8,6 @@ if (await auth.isLoggedIn()) location.replace('dashboard.html');
 const form = $('#signup-form');
 const button = form.querySelector('button[type="submit"]');
 
-// usernames are always lowercase
 form.username.addEventListener('input', () => {
   form.username.value = form.username.value.toLowerCase().replace(/\s/g, '');
 });

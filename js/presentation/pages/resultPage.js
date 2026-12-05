@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · results + review screen.
-// result.html?quiz=<attempt id> (Sport Final) or result.html?level=<attempt id> (challenge game).
 import * as auth from '../../business/authService.js';
 import * as quiz from '../../business/quizService.js';
 import * as ch from '../../business/challengeService.js';
@@ -21,7 +19,7 @@ try {
   else throw new Error('Quiz not found');
   document.title = `SkillUp · ${R.title}`;
   render();
-  if (R.passed) playCelebrate();   // browsers may block sound until the first tap
+  if (R.passed) playCelebrate();
 } catch (err) {
   content.innerHTML = `
     <div class="result-card result-error">

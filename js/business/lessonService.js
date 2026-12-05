@@ -1,4 +1,3 @@
-// BUSINESS LAYER · turns get_lesson() data into what the lesson page shows.
 import * as repo from '../data/lessonRepository.js';
 import { LESSON_MINUTES } from '../data/sportInfo.js';
 import { SPORT_IDS, STEPS, WAYS_TO_EARN, LESSON_POINTS, ACTIVITY_LABEL, ACTIVITY_LABEL_BY_SPORT, COACH_TIPS, PRACTICE_TEXT } from '../data/lessonUi.js';
@@ -6,8 +5,6 @@ import { challengeHref, isChallengeReady } from './challengeService.js';
 
 const STATUS_LABEL = { complete: 'Done', up_next: 'Up next', in_progress: 'In progress', not_started: 'Not started' };
 
-// The one place lesson links are built (dashboard, profile, results all use it).
-// No lesson number → the server opens the lesson to continue in that sport.
 export function lessonHref(sportId, lessonNo) {
   if (!sportId) return 'lesson.html';
   return lessonNo ? `lesson.html?sport=${sportId}&lesson=${lessonNo}` : `lesson.html?sport=${sportId}`;
@@ -15,8 +12,6 @@ export function lessonHref(sportId, lessonNo) {
 
 export const finalHref = (sportId) => `final.html?sport=${sportId}`;
 
-// ?sport=basketball&lesson=4 → { sportId, lessonNo }. Anything unknown becomes null,
-// and the server then picks the lesson to continue.
 export function readLessonParams(search) {
   const p = new URLSearchParams(search);
   const sportId = SPORT_IDS.includes(p.get('sport')) ? p.get('sport') : null;
@@ -37,8 +32,6 @@ function activity(l, sportId) {
   return ACTIVITY_LABEL_BY_SPORT[sportId]?.[type] ?? ACTIVITY_LABEL[type] ?? l.challenge_title ?? '';
 }
 
-// The big footer button. A lesson with a challenge sends you to it;
-// a lesson without one (Lesson 1) moves on to the next lesson, or the Sport Final after the last.
 function footer(d) {
   const lesson = d.lesson;
   const me = d.lessons.find((l) => l.lesson_no === lesson.lesson_no);
@@ -72,10 +65,9 @@ function shape(d) {
     eyebrow: `${sport.name} · Lesson ${lesson.lesson_no} of ${d.lessons_total}`,
     href: lessonHref(sport.id, lesson.lesson_no),
     completed: d.progress.completed,
-    practiceNote: d.progress.completed ? PRACTICE_TEXT : null,   // replay: no new points
+    practiceNote: d.progress.completed ? PRACTICE_TEXT : null,
     back: lesson.lesson_no > 1 ? lessonHref(sport.id, lesson.lesson_no - 1) : 'dashboard.html',
     footer: footer(d),
-    // Not shown yet: the step tabs are hidden until the other steps are built.
     steps: STEPS.map((s, i) => ({ ...s, n: i + 1, current: s.id === 'learn' })),
     video: {
       url: lesson.video_url,
@@ -106,7 +98,6 @@ function shape(d) {
       earn: WAYS_TO_EARN,
       coach: COACH_TIPS.learn,
     },
-    // nothing earned here yet: say what finishing pays instead of "+0 this lesson"
     pointsChip: Number(d.points_this_lesson) === 0 && !d.progress.completed
       ? `Finish = +${LESSON_POINTS} pts`
       : `+${d.points_this_lesson} this lesson`,
@@ -121,13 +112,10 @@ export async function loadLesson({ sportId, lessonNo }) {
 export const cardsCounter = (cards) => `${cards.filter((c) => c.done).length} / ${cards.length}`;
 export const allCardsDone = (cards) => cards.every((c) => c.done);
 
-// Returns the ticked card numbers from the server (the source of truth).
 export async function tickCard(lessonId, cardNo) {
   return repo.tickCard(lessonId, cardNo);
 }
 
-// Footer button: finish the lesson. The server refuses unless every card is ticked,
-// and pays +10 only the first time.
 export async function finishLesson(lessonId) {
   const r = await repo.completeLesson(lessonId);
   return { pointsAwarded: r.points_awarded };

@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · pieces shared by the four challenge games.
 import { esc } from '../ui.js';
 
 export function howToBox(steps) {
@@ -10,12 +9,10 @@ export function howToBox(steps) {
     </section>`;
 }
 
-// Bottom message bar. tone: 'info' | 'miss' | 'pass' | 'fail'
 export function statusBar(id = 'status') {
   return `<div class="ch-status" id="${id}" role="status" aria-live="polite" hidden></div>`;
 }
 
-// saveRetry: a "Save again" button (data-save-retry) for when the score couldn't be sent.
 export function showStatus(el, { tone = 'info', title = '', text = '', resultHref = null, retry = false, saveRetry = false }) {
   el.hidden = false;
   el.className = `ch-status ch-status--${tone}`;
@@ -33,7 +30,6 @@ export function hideStatus(el) {
   el.innerHTML = '';
 }
 
-// Colour key under a picture: [['you', 'You (with the ball)'], ...]
 export function keyBox(items) {
   return `
     <div class="ch-key"><b>Key</b>

@@ -1,4 +1,3 @@
-// BUSINESS LAYER · Sport Final quiz and its results screen.
 import * as repo from '../data/quizRepository.js';
 import { SPORT_IDS, TIERS, QUIZ_PASS_PCT, PRACTICE_BADGE_TEXT, PRACTICE_RESULT } from '../data/lessonUi.js';
 import { lessonHref, finalHref } from './lessonService.js';
@@ -15,13 +14,11 @@ export function readAttemptParam(search) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-// Same rounding and cut-offs as tier_for() on the server.
 function tierFor(correct, total) {
   const score = Math.round((100 * correct) / total);
   return [...TIERS].reverse().find((t) => score >= t.min)?.id ?? null;
 }
 
-// "Bronze · 7–8 right (70–84%)", "Silver · 9 right (85–99%)", "Gold · all 10 right (100%)"
 export function badgeGoals(total) {
   return TIERS.map((t) => {
     const ks = [];
@@ -58,7 +55,7 @@ function shapeQuiz(q) {
   const firstOpen = questions.findIndex((x) => !x.answer);
   return {
     attemptId: q.attempt_id,
-    practiceNote: q.practice ? PRACTICE_BADGE_TEXT : null,       // Final already finished once: no points, badge can still go up
+    practiceNote: q.practice ? PRACTICE_BADGE_TEXT : null,
     pointsNote: q.practice ? 'Practice · no points' : '+5 pts each',
     sportId: sport.id,
     sportName: sport.name,
@@ -69,7 +66,6 @@ function shapeQuiz(q) {
     goals: badgeGoals(q.total),
     lessons: q.lessons.map((l) => ({ no: l.lesson_no, title: l.title })),
     questions,
-    // where to pick up after a refresh (all answered → last question, ready to finish)
     current: firstOpen === -1 ? questions.length - 1 : firstOpen,
   };
 }
@@ -89,7 +85,6 @@ export async function answer(attemptId, questionId, index) {
   };
 }
 
-// Returns the link to the results screen.
 export async function finish(attemptId) {
   const r = await repo.finishQuiz(attemptId);
   return `result.html?quiz=${r.attempt_id}`;
@@ -97,21 +92,15 @@ export async function finish(attemptId) {
 
 export const progressText = (i, total) => `Question ${i + 1} of ${total}`;
 
-// ---------------------------------------------------------------- results
-
 const TIER_LABEL = Object.fromEntries(TIERS.map((t) => [t.id, t.label]));
 const tierRank = (id) => TIERS.findIndex((t) => t.id === id);
 
-// Also used by the challenge results (challengeService.js).
 export function nextTierHint(tier) {
   if (tier === 'gold') return 'Perfect score. Gold is the top badge!';
   const next = TIERS[tierRank(tier) + 1];
   return next.id === 'gold' ? 'Score 100% to earn gold.' : `Score ${next.min}% or more to earn ${next.label.toLowerCase()}.`;
 }
 
-// True when the badge the server really holds is at least this score's tier.
-// The results only say "You earned …" then; the shelf shows the saved badge, not the score.
-// Also used by the challenge results (challengeService.js).
 export const badgeSaved = (r) => !!(r.tier && r.best_tier && tierRank(r.best_tier) >= tierRank(r.tier));
 export const NOT_SAVED_LINE = 'Your badge didn’t save. Try again in a moment.';
 
@@ -124,7 +113,6 @@ export async function getQuizResult(attemptId) {
 
   const lines = [];
   const retryLine = `You need ${QUIZ_PASS_PCT}% to pass. Review the lessons below and try again.`;
-  // A retake of a finished Final gives no points, but its score still counts for the badge (012).
   if (r.practice) lines.push(PRACTICE_RESULT);
   else lines.push(pts > 0 ? `+${pts} pts for your correct answers!` : 'No new points this time. You already earned them on an earlier try.');
   if (!r.passed) lines.push(retryLine);

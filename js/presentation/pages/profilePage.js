@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · learner profile
 import * as auth from '../../business/authService.js';
 import * as home from '../../business/homeService.js';
 import { icons } from '../components/icons.js';
@@ -12,7 +11,7 @@ $('#back').innerHTML = icons.left();
 const content = $('#content');
 let data;
 let tab = 0;
-let showAll = false;   // "See all badges" open?
+let showAll = false;
 
 const badgeTile = (b, extra = '') => `
   <div class="badge badge--${b.tier}">
@@ -42,7 +41,6 @@ async function load() {
     tab = continueTab >= 0 ? continueTab : 0;
     const firstRender = !content.querySelector('.profile-grid');
     render();
-    // profile.html#trophies: the shelf only exists after the data loads, so scroll to it here.
     if (firstRender && location.hash === '#trophies') $('#trophies').scrollIntoView();
   } catch (err) {
     content.innerHTML = `<p class="load-error">${esc(auth.friendlyError(err))}</p>`;
@@ -140,13 +138,11 @@ content.addEventListener('click', (e) => {
   render();
 });
 
-// ---- log out ----
 $('#logout-btn').addEventListener('click', async (e) => {
   setBusy(e.currentTarget, true, 'Logging out…');
   try { await auth.logOut(); } finally { location.replace('index.html'); }
 });
 
-// ---- edit profile ----
 const dialog = $('#edit-dialog');
 const form = $('#edit-form');
 

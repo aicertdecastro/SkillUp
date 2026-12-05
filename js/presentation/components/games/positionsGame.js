@@ -1,5 +1,3 @@
-// PRESENTATION LAYER · Positions game: place every token on the right spot.
-// Drag a token onto a spot, or tap a token and then tap a spot. The server checks each drop.
 import * as ch from '../../../business/challengeService.js';
 import * as auth from '../../../business/authService.js';
 import { artFor } from '../sportArt.js';
@@ -11,10 +9,10 @@ export function mount(root, C) {
   const L = C.level;
   const c = L.content;
   let attemptId = L.attempt?.id ?? null;
-  let placed = { ...(L.attempt?.state.placed ?? {}) };   // spot id → token id
+  let placed = { ...(L.attempt?.state.placed ?? {}) };
   let misses = L.attempt?.state.misses ?? 0;
   let selected = null;
-  let done = null;                                       // finished result
+  let done = null;
   let busy = false;
 
   root.innerHTML = `
@@ -44,7 +42,7 @@ export function mount(root, C) {
   const $ = (s) => root.querySelector(s);
   const status = $('#status');
   const tokenName = Object.fromEntries(c.tokens.map((t) => [t.id, t.name]));
-  const tokenLabel = Object.fromEntries(c.tokens.map((t) => [t.id, t.label ?? t.id]));   // DF1 / DF2 both show "DF"
+  const tokenLabel = Object.fromEntries(c.tokens.map((t) => [t.id, t.label ?? t.id]));
 
   function draw() {
     const used = new Set(Object.values(placed));
@@ -133,7 +131,6 @@ export function mount(root, C) {
     if (res && !done) { e.preventDefault(); toast(`Place all ${c.tokens.length} tokens first.`); }
   });
 
-  // drag and drop (mouse); tap-tap works everywhere, including phones
   root.addEventListener('dragstart', (e) => {
     const t = e.target.closest('[data-token]');
     if (t) e.dataTransfer.setData('text/plain', t.dataset.token);

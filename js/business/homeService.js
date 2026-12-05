@@ -1,4 +1,3 @@
-// BUSINESS LAYER · turns get_home() data into what the dashboard and profile show.
 import * as homeRepo from '../data/homeRepository.js';
 import { SPORT_INFO, LESSON_MINUTES } from '../data/sportInfo.js';
 import { USERNAME_RE } from './authService.js';
@@ -11,22 +10,21 @@ const STATUS_LABEL = { complete: 'Complete', up_next: 'Up next', in_progress: 'I
 const TIER_LABEL = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' };
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-const fmt = (n) => Number(n).toLocaleString('en-US');          // 1240 → "1,240"
+const fmt = (n) => Number(n).toLocaleString('en-US');
 const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? '' : 's'}`;
 
 export function initials(name) {
-  // first letters of the first two words: "Jamie Dela Cruz" → "JD", "Kai" → "KA"
   const parts = name.trim().split(/\s+/);
   const letters = parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2);
   return letters.toUpperCase();
 }
 
 function shapeContinue(c) {
-  if (!c) return null;  // every lesson finished
+  if (!c) return null;
   return {
     sportId: c.sport_id,
-    short: `${c.sport_name} · L${c.lesson_no}`,                    // fits the top-bar chip: "Basketball · L4"
-    label: `Continue: ${c.sport_name}, Lesson ${c.lesson_no}`,     // full text for screen readers and the tooltip
+    short: `${c.sport_name} · L${c.lesson_no}`,
+    label: `Continue: ${c.sport_name}, Lesson ${c.lesson_no}`,
     title: `${c.sport_name} · Lesson ${c.lesson_no}: ${c.title}`,
     nextStep: `Next step: ${STEP_LABEL[c.step] ?? 'Learn'} · about ${LESSON_MINUTES[c.lesson_no - 1] ?? 8} minutes`,
     href: lessonHref(c.sport_id, c.lesson_no),
@@ -59,12 +57,11 @@ export async function getDashboard() {
         accent: s.accent_color,
         progressText: `${s.lessons_done} / ${s.lessons_total} lessons`,
         percent: Math.round((100 * s.lessons_done) / s.lessons_total),
-        // sticker on the card: the lesson you're on, NEW! if not started, DONE! if finished
         tag: s.lessons_done === 0 && next?.status !== 'in_progress' ? 'NEW!'
            : next ? `LESSON ${next.lesson_no}` : 'DONE!',
         nextLessonNo: next?.lesson_no ?? null,
         playHref: next ? lessonHref(s.id, next.lesson_no) : null,
-        reviewHref: lessonHref(s.id, 1),                // every lesson done: go back and review (no new rewards)
+        reviewHref: lessonHref(s.id, 1),
         challengesHref: challengeHref(s.id),
         challengesReady: isChallengeReady(s.id),
         info: SPORT_INFO[s.id],
@@ -73,8 +70,6 @@ export async function getDashboard() {
   };
 }
 
-// Title under the name, e.g. "Rookie all-rounder".
-// Rank comes from lessons finished; "all-rounder" once lessons are done in 2+ sports.
 export function playerTitle(home) {
   const done = home.lessons_done;
   const rank = done >= 15 ? 'Legend' : done >= 10 ? 'Pro' : done >= 5 ? 'Rising star' : 'Rookie';
@@ -88,7 +83,6 @@ const SHELF_SIZE = 6;
 
 const badgeLabel = (b) => (b?.earned ? `${TIER_LABEL[b.tier]} · ${b.best_score}%` : 'Locked');
 
-// "See all badges": every badge, grouped by sport, in lesson order (challenges, then the Sport Final).
 function shapeBadgeGroups(home, catalog) {
   const mine = new Map(home.badges.map((b) => [b.id, b]));
   const rank = (b) => (b.source === 'quiz' ? GAME_ORDER.length : GAME_ORDER.indexOf(b.challenge_type));
@@ -125,7 +119,6 @@ export async function getProfile() {
     badgesEarned: fmt(home.badges_earned),
     week: home.week.map((d, i) => ({ letter: DAY_LETTERS[i], active: d.active, today: d.is_today })),
     title: playerTitle(home),
-    // The shelf shows 6 tiles: every earned badge first, then the next locked ones.
     badges: home.badges
       .filter((b, i) => b.earned || i < SHELF_SIZE)
       .map((b) => ({

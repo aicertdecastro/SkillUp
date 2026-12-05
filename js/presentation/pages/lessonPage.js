@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · lesson page, "Learn" step (video + key-point cards)
 import * as auth from '../../business/authService.js';
 import * as lessons from '../../business/lessonService.js';
 import { icons, cardIcon, uiIcons } from '../components/icons.js';
@@ -17,11 +16,9 @@ try {
   content.innerHTML = `<p class="load-error">${esc(auth.friendlyError(err))}</p>`;
 }
 
-// Also used after finishing a lesson, so the sidebar, progress, points chip and
-// Sport Final button update without a page refresh.
 async function load(params) {
   L = await lessons.loadLesson(params);
-  history.replaceState(null, '', L.href);          // so refresh / share stays on this lesson
+  history.replaceState(null, '', L.href);
   document.title = `SkillUp · ${L.title}`;
   renderTopbar($('#topbar'), {
     sports: L.otherSports,
@@ -31,7 +28,6 @@ async function load(params) {
   updateHint();
 }
 
-// "Scroll inside the box…" only when the cards don't all fit (re-checked on resize and once fonts load).
 function updateHint() {
   const cards = $('#cards');
   const hint = $('#kp-hint');
@@ -40,8 +36,6 @@ function updateHint() {
 let resizeTimer = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(updateHint, 150); });
 document.fonts?.ready.then(updateHint);
-
-// ---------------------------------------------------------------- render
 
 function sidebar() {
   const s = L.sidebar;
@@ -149,7 +143,6 @@ function render() {
     </div>`;
 }
 
-// Update one card, the counter and the Next button without redrawing (keeps the scroll position).
 function syncCards(doneNos) {
   for (const c of L.cards) {
     c.done = doneNos.includes(c.no);
@@ -160,8 +153,6 @@ function syncCards(doneNos) {
   $('#counter').textContent = lessons.cardsCounter(L.cards);
   $('#next').setAttribute('aria-disabled', !lessons.allCardsDone(L.cards));
 }
-
-// ---------------------------------------------------------------- events
 
 content.addEventListener('click', async (e) => {
   const cardBtn = e.target.closest('[data-card]');
@@ -176,8 +167,8 @@ content.addEventListener('click', async (e) => {
 
 async function tick(no) {
   const before = L.cards.filter((c) => c.done).map((c) => c.no);
-  if (before.includes(no)) return;                  // ticks stay ticked
-  syncCards([...before, no]);                        // show it right away
+  if (before.includes(no)) return;
+  syncCards([...before, no]);
   try {
     syncCards(await lessons.tickCard(L.lessonId, no));
   } catch (err) {
@@ -186,16 +177,15 @@ async function tick(no) {
   }
 }
 
-// Footer button: finish the lesson (+10 the first time), then go on.
 async function finish(button) {
   if (!lessons.allCardsDone(L.cards)) return toast('Tick every key point card first.');
   setBusy(button, true, 'Saving…');
   try {
     const { pointsAwarded } = await lessons.finishLesson(L.lessonId);
     const done = pointsAwarded ? `+${pointsAwarded} pts! Lesson finished.` : L.completed ? 'Lesson reviewed.' : 'Lesson finished.';
-    if (L.footer.href) {                 // next lesson, Sport Final, or a built challenge
+    if (L.footer.href) {
       toast(done);
-      setTimeout(() => { location.href = L.footer.href; }, 900);   // let the toast be seen
+      setTimeout(() => { location.href = L.footer.href; }, 900);
       return;
     }
     toast(`${done} The challenge is coming soon!`);

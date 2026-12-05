@@ -1,12 +1,8 @@
-// PRESENTATION LAYER · volleyball drawings for the challenge games (inline SVG).
-// Same shapes as courtArt.js (basketball): pictures in a 100 x 80 (court from above) or
-// 100 x 60 box; players, spots and pieces are HTML buttons placed on top from the database.
 const LINE = 'stroke="#fff" stroke-width="0.8" fill="none"';
 const NAVY = '#1b2a4a';
-const OUTSIDE = '#5b8fe0';            // free zone around the court
-const PANEL = '#1f64d6';               // blue panels on the ball
+const OUTSIDE = '#5b8fe0';
+const PANEL = '#1f64d6';
 
-// A volleyball: white with curved blue panels. r in SVG units.
 function ballSvg(x, y, r) {
   return `
     <g>
@@ -17,7 +13,6 @@ function ballSvg(x, y, r) {
     </g>`;
 }
 
-// Court from above, net at the top, 3 x 2 zones (Positions: number the zones / place the players).
 export function zonesCourt() {
   return `
     <svg class="court-svg" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
@@ -31,8 +26,6 @@ export function zonesCourt() {
     </svg>`;
 }
 
-// Close-up of the side line: court on the left, outside on the right, the ball touching the line (Rules: in or out?).
-// On phones css/challenge.css shows the two-line "svg-narrow" label and makes svg-lg labels bigger (NET, OUTSIDE).
 export function lineView() {
   return `
     <svg class="court-svg" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
@@ -47,8 +40,6 @@ export function lineView() {
     </svg>`;
 }
 
-// Court from above with the net across the middle (Rules: which player made a fault?).
-// A player with touch: "net" gets a red flash where they touch the net.
 export function netView(players = []) {
   const toucher = players.find((p) => p.touch === 'net');
   const flash = toucher ? `
@@ -68,7 +59,6 @@ export function netView(players = []) {
     </svg>`;
 }
 
-// Court from above, net down the middle; your team on the right (Choose play).
 export function playCourt() {
   return `
     <svg class="court-svg" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
@@ -79,21 +69,14 @@ export function playCourt() {
     </svg>`;
 }
 
-// ---------------------------------------------------------------- Timing: underhand serve
-
-// Serve scene geometry (SVG units, viewBox 0 0 100 70). The ball waits on the holding hand.
 export const SERVE = { netX: 62, netTop: 24, floorY: 58, endLineX: 94, ballR: 3.2 };
 const BALL = { x: 28.5, y: 36.5 };
 const SHOULDER = { x: 18, y: 28 };
 
-// Where the ball starts (it is held still; the other arm swings to it).
 export function handPos() {
   return { ...BALL };
 }
 
-// Underhand server. lift 0..1 = how far the hitting arm has swung (back → forward → up).
-// At 0.5 the fist meets the ball. ball = {x, y} draws the ball in flight instead of on the hand.
-// The floor is drawn far wider than the viewBox (svg overflow visible) so it runs to both edges of .timing-stage.
 export function server(lift = 0, ball = null) {
   const rad = ((200 + lift * 224) * Math.PI) / 180;
   const fx = SHOULDER.x + Math.cos(rad) * 13;
@@ -116,19 +99,18 @@ export function server(lift = 0, ball = null) {
     </svg>`;
 }
 
-// Flight paths after a serve: legs of { to, peak (arc height), d (share of the flight) }.
 const FLOOR = SERVE.floorY - SERVE.ballR;
 const SHOTS = {
-  hit: [                                                   // over the net, lands in the far court
+  hit: [
     { to: { x: 84, y: FLOOR }, peak: 34, d: 0.75 },
     { to: { x: 91, y: FLOOR }, peak: 4, d: 0.25 },
   ],
-  early: [                                                 // too low: into the net, drops
+  early: [
     { to: { x: SERVE.netX - 1.2 - SERVE.ballR, y: 30 }, peak: 5, d: 0.45 },
     { to: { x: 55, y: FLOOR }, peak: 0, d: 0.3 },
     { to: { x: 51, y: FLOOR }, peak: 2.5, d: 0.25 },
   ],
-  late: [                                                  // too high and long: lands past the end line (out)
+  late: [
     { to: { x: 97, y: FLOOR }, peak: 40, d: 0.8 },
     { to: { x: 104, y: FLOOR }, peak: 4, d: 0.2 },
   ],
@@ -139,7 +121,6 @@ const arc = (a, b, peak, u) => ({
   y: a.y + (b.y - a.y) * u - 4 * peak * u * (1 - u),
 });
 
-// Ball position at time t (0..1) of the flight for a graded serve ('hit' | 'early' | 'late').
 export function ballAt(grade, from, t) {
   const legs = SHOTS[grade] ?? SHOTS.late;
   let start = from;

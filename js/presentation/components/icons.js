@@ -1,4 +1,3 @@
-// PRESENTATION LAYER · inline SVG icons (navy outlines, like the Figma screens).
 const S = 'stroke="#1b2a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
 
 export const icons = {
@@ -42,7 +41,6 @@ export const icons = {
 
 export const sportIcon = (id, fill) => icons[id] ? icons[id](fill) : '';
 
-// Pictures on the lesson key-point cards (lesson_cards.icon in the database).
 const O = '#ff7a1a', B = '#2f6fe0', Y = '#ffc93c', G = '#36c26b';
 const cardArt = {
   ball: () => `<circle cx="50" cy="50" r="30" fill="${O}" ${S}/><path d="M50 20v60M20 50h60" fill="none" ${S}/>`,
@@ -59,13 +57,10 @@ const cardArt = {
   brain: () => `<path d="M50 18c-18 0-30 12-30 28 0 10 6 16 10 20v14h40V66c4-4 10-10 10-20 0-16-12-28-30-28z" fill="${Y}" ${S}/><path d="M42 80h16M44 48l6 6 10-12" fill="none" ${S}/>`,
   star: () => `<path d="M50 12l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill="${Y}" ${S}/>`,
   goal: () => `<path d="M14 80V26h72v54" fill="#fff" ${S}/><path d="M14 40h72M14 54h72M14 68h72M32 26v54M50 26v54M68 26v54" fill="none" stroke="#1b2a4a" stroke-width="2"/><circle cx="50" cy="74" r="9" fill="${O}" ${S}/>`,
-  // Basketball lessons 1-5 (Figma)
-  // the label under the picture says "5 v 5" / "6 v 6", so the picture has no text
   players: () => `<circle cx="22" cy="36" r="9" fill="${B}" ${S}/><circle cx="50" cy="30" r="10" fill="${O}" ${S}/><circle cx="78" cy="36" r="9" fill="${B}" ${S}/>
     <path d="M8 74c0-14 28-14 28 0M34 70c0-16 32-16 32 0M64 74c0-14 28-14 28 0" fill="none" ${S}/>`,
   score: () => textTile('1·2·3'),
 
-  // Volleyball lessons 1-5 (Figma)
   net: () => `<path d="M10 40h80M10 40v44M90 40v44" fill="none" ${S}/><path d="M10 40h80v18H10z" fill="#fff" ${S} stroke-width="3"/>
     <path d="M22 40v18M34 40v18M46 40v18M58 40v18M70 40v18M82 40v18" fill="none" stroke="#1b2a4a" stroke-width="2"/>
     <circle cx="50" cy="20" r="11" fill="${Y}" ${S}/>`,
@@ -86,7 +81,6 @@ const cardArt = {
     <path d="M80 18a14 14 0 0 1 4 18" fill="none" ${S} stroke-dasharray="4 6"/>`,
   ready: () => `<circle cx="50" cy="20" r="10" fill="${B}" ${S}/><path d="M50 30v26M30 44l20 6 20-6M50 56l-16 14v16M50 56l16 14v16" fill="none" ${S}/>`,
 
-  // Soccer lessons 1-5 (Figma)
   boot: () => `<path d="M14 40h30l6 18h28c6 0 10 4 10 10v6H14z" fill="${B}" ${S}/><path d="M24 74v8M44 74v8M64 74v8" fill="none" ${S}/>`,
   kick: () => `<path d="M12 46h22l4 12h18c4 0 8 3 8 8v4H12z" fill="${B}" ${S}/><circle cx="80" cy="36" r="10" fill="#fff" ${S}/>
     <path d="M66 50l8-6M70 60l12-4" fill="none" ${S} stroke-dasharray="3 6"/>`,
@@ -117,7 +111,6 @@ const cardArt = {
   shield: () => `<path d="M50 10l34 12v26c0 20-14 34-34 42C30 82 16 68 16 48V22z" fill="${B}" ${S}/><path d="M34 50l12 12 22-24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 
-// "badge:PG" → letters in a blue circle; "badge:PF|C" → two circles (blue, then orange).
 function letterBadges(text) {
   const parts = text.split('|');
   const r = parts.length > 1 ? 24 : 34;
@@ -128,7 +121,6 @@ function letterBadges(text) {
           font-size="${r * 0.85}" fill="#fff" stroke="#1b2a4a" stroke-width="1.5">${t.replace(/[<>&"]/g, '')}</text>`).join('');
 }
 
-// "tile:25", "tile:MINE!" → the text on a yellow tile, sized to fit.
 function textTile(text) {
   const t = text.replace(/[<>&"]/g, '');
   const size = Math.min(34, Math.floor(130 / Math.max(t.length, 1)));
